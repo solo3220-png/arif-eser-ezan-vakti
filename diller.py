@@ -225,6 +225,50 @@ Allah'tan bağışlanma dilerim ¦ I seek Allah's forgiveness ¦ Ich bitte Allah
 Allah'ım, Muhammed'e salât eyle ¦ O Allah, send blessings upon Muhammad ¦ O Allah, segne Muhammad ¦ О Аллах, благослови Мухаммада ¦ اللهم صلّ على محمد
 Güç ve kuvvet ancak Allah'ındır ¦ There is no power nor strength except with Allah ¦ Es gibt keine Macht und Kraft außer bei Allah ¦ Нет мощи и силы ни у кого, кроме Аллаха ¦ لا حول ولا قوة إلا بالله
 Allah'ı hamd ile tesbih ederim ¦ Glory and praise be to Allah ¦ Gepriesen sei Allah und Lob sei Ihm ¦ Пречист Аллах и хвала Ему ¦ سبحان الله وبحمده
+Uygulama tamamen kapalıyken de vakit bildirimi gelsin ¦ Notify prayer times even when the app is fully closed ¦ Gebetszeiten auch bei komplett geschlossener App melden ¦ Уведомлять о намазах, даже когда приложение закрыто ¦ التنبيه بالمواقيت حتى عند إغلاق التطبيق كلياً
+🔄 Güncellemeler… ¦ 🔄 Updates… ¦ 🔄 Updates… ¦ 🔄 Обновления… ¦ 🔄 التحديثات…
+↻ Denetle ¦ ↻ Check ¦ ↻ Prüfen ¦ ↻ Проверить ¦ ↻ تحقّق
+⬇ İndir ve kur ¦ ⬇ Download and install ¦ ⬇ Herunterladen und installieren ¦ ⬇ Скачать и установить ¦ ⬇ تنزيل وتثبيت
+Denetleniyor… ¦ Checking… ¦ Wird geprüft… ¦ Проверка… ¦ جارٍ التحقق…
+🔄 Güncellemeler ¦ 🔄 Updates ¦ 🔄 Updates ¦ 🔄 Обновления ¦ 🔄 التحديثات
+Sürüm notları ¦ Release notes ¦ Versionshinweise ¦ Примечания к версии ¦ ملاحظات الإصدار
+Henüz yayınlanmış sürüm yok. ¦ No release published yet. ¦ Noch keine Version veröffentlicht. ¦ Версии ещё не опубликованы. ¦ لم يُنشر أي إصدار بعد.
+Bu sistem için hazır dosya yok; GitHub sayfasından indirebilirsin. ¦ No ready file for this system; you can download it from the GitHub page. ¦ Keine Datei für dieses System; bitte von der GitHub-Seite herunterladen. ¦ Для этой системы нет готового файла; скачайте со страницы GitHub. ¦ لا يوجد ملف جاهز لهذا النظام؛ يمكنك التنزيل من صفحة GitHub.
+Kuruluyor, uygulama yeniden açılacak… ¦ Installing, the app will restart… ¦ Wird installiert, die App startet neu… ¦ Установка, приложение перезапустится… ¦ جارٍ التثبيت، سيُعاد تشغيل التطبيق…
+Güncellemeler ¦ Updates ¦ Updates ¦ Обновления ¦ التحديثات
+Kurulu sürüm: v{surum} ¦ Installed version: v{surum} ¦ Installierte Version: v{surum} ¦ Установленная версия: v{surum} ¦ الإصدار المثبّت: v{surum}
+Açılan pencerede uygulamayı Uygulamalar (Applications) klasörüne sürükle, ardından yeniden aç. ¦ In the window that opens, drag the app into the Applications folder, then open it again. ¦ Ziehen Sie die App im geöffneten Fenster in den Ordner „Programme“ und öffnen Sie sie erneut. ¦ В открывшемся окне перетащите приложение в папку «Программы» и откройте его снова. ¦ في النافذة التي تفتح، اسحب التطبيق إلى مجلد التطبيقات ثم افتحه مجدداً.
+Namaz vakitleri ¦ Prayer times ¦ Gebetszeiten ¦ Время намазов ¦ مواقيت الصلاة
+Vakit girince gelen bildirim ¦ Notification when a prayer time begins ¦ Benachrichtigung zu Beginn der Gebetszeit ¦ Уведомление в начале времени намаза ¦ تنبيه عند دخول وقت الصلاة
+Namaz vakitleri (alarm sesi) ¦ Prayer times (alarm sound) ¦ Gebetszeiten (Weckton) ¦ Время намазов (звук будильника) ¦ مواقيت الصلاة (صوت المنبّه)
+Vakit girince telefonun alarm sesiyle bildirim ¦ Notification with the phone's alarm sound ¦ Benachrichtigung mit dem Weckton des Telefons ¦ Уведомление звуком будильника ¦ تنبيه بصوت منبّه الهاتف
+Hatırlatmalar ¦ Reminders ¦ Erinnerungen ¦ Напоминания ¦ التذكيرات
+Vakitten önce, Cuma ve mübarek gün hatırlatmaları ¦ Reminders before prayers, Friday and blessed days ¦ Erinnerungen vor Gebeten, Freitag und gesegneten Tagen ¦ Напоминания перед намазом, о пятнице и благословенных днях ¦ تذكيرات قبل الصلاة والجمعة والأيام المباركة
+Vakitleri yenile ¦ Refresh prayer times ¦ Gebetszeiten aktualisieren ¦ Обновите время намазов ¦ حدّث المواقيت
+Vakit bildirimlerinin devam etmesi için uygulamayı bir kez aç. ¦ Open the app once so prayer notifications continue. ¦ Öffnen Sie die App einmal, damit die Benachrichtigungen weiterlaufen. ¦ Откройте приложение, чтобы уведомления продолжались. ¦ افتح التطبيق مرة واحدة لتستمر تنبيهات الصلاة.
+Vakitler ¦ Times ¦ Zeiten ¦ Время ¦ المواقيت
+Kur'an ¦ Quran ¦ Koran ¦ Коран ¦ القرآن
+Kıble ¦ Qibla ¦ Qibla ¦ Кибла ¦ القبلة
+Zikir ¦ Dhikr ¦ Dhikr ¦ Зикр ¦ الذكر
+Daha fazla ¦ More ¦ Mehr ¦ Ещё ¦ المزيد
+Listeden seç ¦ Choose from list ¦ Aus Liste wählen ¦ Выбрать из списка ¦ اختر من القائمة
+Bildirim sesi ¦ Notification sound ¦ Benachrichtigungston ¦ Звук уведомления ¦ صوت التنبيه
+Bildirim sesi (kısa) ¦ Notification sound (short) ¦ Benachrichtigungston (kurz) ¦ Звук уведомления (короткий) ¦ صوت التنبيه (قصير)
+Alarm sesi (uzun) ¦ Alarm sound (long) ¦ Weckton (lang) ¦ Звук будильника (длинный) ¦ صوت المنبّه (طويل)
+Deneme bildirimi gönder ¦ Send test notification ¦ Testbenachrichtigung senden ¦ Отправить тестовое уведомление ¦ إرسال تنبيه تجريبي
+Tam zamanında bildirim izni ver ¦ Allow on-time notifications ¦ Pünktliche Benachrichtigungen erlauben ¦ Разрешить точные уведомления ¦ السماح بالتنبيه في الوقت المحدد
+Bildirimler gecikiyorsa ¦ If notifications are late ¦ Wenn Benachrichtigungen verspätet kommen ¦ Если уведомления опаздывают ¦ إذا تأخرت التنبيهات
+Samsung ve bazı telefonlar pil tasarrufu için bildirimleri geciktirebilir. Uygulama ayarlarında Pil → "Kısıtlanmamış" seçeneğini işaretle. ¦ Samsung and some phones may delay notifications to save battery. In the app settings choose Battery → "Unrestricted". ¦ Samsung und manche Telefone verzögern Benachrichtigungen zum Akkusparen. Wählen Sie in den App-Einstellungen Akku → „Nicht eingeschränkt“. ¦ Samsung и некоторые телефоны задерживают уведомления ради экономии батареи. В настройках приложения выберите Батарея → «Без ограничений». ¦ قد تؤخّر سامسونج وبعض الهواتف التنبيهات لتوفير البطارية. من إعدادات التطبيق اختر البطارية ← "غير مقيّد".
+Uygulama ayarlarını aç ¦ Open app settings ¦ App-Einstellungen öffnen ¦ Открыть настройки приложения ¦ فتح إعدادات التطبيق
+Kurulum ekranı açılıyor… ¦ Opening the installer… ¦ Installation wird geöffnet… ¦ Открывается установщик… ¦ جارٍ فتح شاشة التثبيت…
+Kurulum açılamadı. Ayarlar'dan bu uygulamaya 'bilinmeyen uygulamaları yükleme' izni ver ve tekrar dene. ¦ Could not open the installer. Allow this app to "install unknown apps" in Settings and try again. ¦ Installation konnte nicht geöffnet werden. Erlauben Sie der App in den Einstellungen „Unbekannte Apps installieren“ und versuchen Sie es erneut. ¦ Не удалось открыть установщик. Разрешите приложению «установку неизвестных приложений» в настройках и повторите. ¦ تعذّر فتح التثبيت. اسمح لهذا التطبيق "بتثبيت التطبيقات غير المعروفة" من الإعدادات وحاول مجدداً.
+Bir ayete dokunursan oradan itibaren dinlersin. Açtığın sureler telefona kaydedilir, sonra internetsiz de okunur. ¦ Tap a verse to listen from there. Surahs you open are saved on the phone and can be read offline later. ¦ Tippen Sie auf einen Vers, um ab dort zu hören. Geöffnete Suren werden gespeichert und sind später offline lesbar. ¦ Нажмите на аят, чтобы слушать с него. Открытые суры сохраняются и потом доступны без интернета. ¦ اضغط على آية للاستماع منها. تُحفظ السور التي تفتحها على الهاتف وتُقرأ لاحقاً دون إنترنت.
+Kıble yönü için konumun gerekiyor. ¦ Your location is needed for the qibla direction. ¦ Für die Qibla-Richtung wird Ihr Standort benötigt. ¦ Для направления киблы нужно ваше местоположение. ¦ يلزم موقعك لتحديد اتجاه القبلة.
+✓ Kıbleye dönüksün ¦ ✓ You are facing the qibla ¦ ✓ Sie blicken zur Qibla ¦ ✓ Вы повёрнуты к кибле ¦ ✓ أنت متجه إلى القبلة
+Sağa dön ↻ ¦ Turn right ↻ ¦ Nach rechts drehen ↻ ¦ Поверните направо ↻ ¦ استدر يميناً ↻
+Sola dön ↺ ¦ Turn left ↺ ¦ Nach links drehen ↺ ¦ Поверните налево ↺ ¦ استدر يساراً ↺
+Bu cihazda pusula sensörü bulunamadı. Kuzeyi bulup saat yönünde yukarıdaki açı kadar dön. ¦ No compass sensor found on this device. Find north and turn clockwise by the angle above. ¦ Kein Kompasssensor gefunden. Finden Sie Norden und drehen Sie sich im Uhrzeigersinn um den obigen Winkel. ¦ Датчик компаса не найден. Найдите север и повернитесь по часовой стрелке на указанный угол. ¦ لا توجد بوصلة في هذا الجهاز. حدّد الشمال ثم استدر باتجاه عقارب الساعة بمقدار الزاوية أعلاه.
+Telefonu yere paralel tut. Pusula sapıyorsa telefonu havada 8 çizerek kalibre et. Metal eşyalardan ve mıknatıslı kılıflardan uzak dur. ¦ Hold the phone flat. If the compass drifts, calibrate it by drawing a figure 8 in the air. Keep away from metal objects and magnetic cases. ¦ Halten Sie das Telefon waagerecht. Weicht der Kompass ab, kalibrieren Sie ihn mit einer Acht in der Luft. Halten Sie Abstand zu Metall und magnetischen Hüllen. ¦ Держите телефон горизонтально. Если компас сбивается, откалибруйте его, рисуя в воздухе восьмёрку. Держитесь подальше от металла и магнитных чехлов. ¦ أمسك الهاتف أفقياً. إن انحرفت البوصلة فعايرها برسم الرقم 8 في الهواء. ابتعد عن المعادن والأغطية المغناطيسية.
 """
 
 _KODLAR = ["en", "de", "ru", "ar"]
@@ -419,7 +463,11 @@ OZELLIKLER = {
 <li>Tam ekran, küçültme ve sistem tepsisinde arka planda çalışma</li>
 <li>Windows açılışında otomatik başlatma</li>
 <li>5 dil: Türkçe, English, Deutsch, Русский, العربية</li>
-<li>GitHub üzerinden otomatik güncelleme</li></ul>
+<li>GitHub üzerinden otomatik güncelleme</li>
+<li>💻 Windows ve Mac sürümü, 📱 Android uygulaması</li>
+<li>Uygulama tamamen kapalıyken de vakit bildirimi</li>
+<li>Güncellemeler menüsü: sürüm notları ve tek tuşla güncelleme</li>
+</ul>
 """,
     "en": """
 <h3 style='color:{altin}'>🕌 Prayer Times</h3>
@@ -451,7 +499,11 @@ OZELLIKLER = {
 <li>Full screen, minimize and background running in the system tray</li>
 <li>Start automatically with Windows</li>
 <li>5 languages: Türkçe, English, Deutsch, Русский, العربية</li>
-<li>Automatic updates via GitHub</li></ul>
+<li>Automatic updates via GitHub</li>
+<li>💻 Windows and Mac versions, 📱 Android app</li>
+<li>Prayer notifications even when the app is fully closed</li>
+<li>Updates menu: release notes and one-click update</li>
+</ul>
 """,
     "de": """
 <h3 style='color:{altin}'>🕌 Gebetszeiten</h3>
@@ -483,7 +535,11 @@ OZELLIKLER = {
 <li>Vollbild, Minimieren und Hintergrundbetrieb im Infobereich</li>
 <li>Automatischer Start mit Windows</li>
 <li>5 Sprachen: Türkçe, English, Deutsch, Русский, العربية</li>
-<li>Automatische Updates über GitHub</li></ul>
+<li>Automatische Updates über GitHub</li>
+<li>💻 Windows- und Mac-Version, 📱 Android-App</li>
+<li>Gebetsbenachrichtigungen auch bei geschlossener App</li>
+<li>Update-Menü: Versionshinweise und Update per Klick</li>
+</ul>
 """,
     "ru": """
 <h3 style='color:{altin}'>🕌 Время намазов</h3>
@@ -515,7 +571,11 @@ OZELLIKLER = {
 <li>Полный экран, сворачивание и работа в фоне в системном трее</li>
 <li>Автозапуск вместе с Windows</li>
 <li>5 языков: Türkçe, English, Deutsch, Русский, العربية</li>
-<li>Автоматические обновления через GitHub</li></ul>
+<li>Автоматические обновления через GitHub</li>
+<li>💻 Версии для Windows и Mac, 📱 приложение для Android</li>
+<li>Уведомления о намазах даже при закрытом приложении</li>
+<li>Меню обновлений: примечания и обновление одним нажатием</li>
+</ul>
 """,
     "ar": """
 <div dir='rtl'>
@@ -548,7 +608,11 @@ OZELLIKLER = {
 <li>ملء الشاشة والتصغير والعمل في الخلفية</li>
 <li>التشغيل التلقائي مع ويندوز</li>
 <li>5 لغات: Türkçe, English, Deutsch, Русский, العربية</li>
-<li>تحديث تلقائي عبر GitHub</li></ul>
+<li>تحديث تلقائي عبر GitHub</li>
+<li>💻 إصدار لويندوز وماك، 📱 تطبيق أندرويد</li>
+<li>تنبيهات المواقيت حتى عند إغلاق التطبيق</li>
+<li>قائمة التحديثات: ملاحظات الإصدار والتحديث بنقرة واحدة</li>
+</ul>
 </div>
 """,
 }

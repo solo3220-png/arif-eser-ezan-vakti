@@ -1,16 +1,23 @@
-## Arif ESER Ezan Vakti v1.0 🕌
+## Arif ESER Ezan Vakti v1.1 🕌
 
-İlk sürüm. **ArifESER_EzanVakti.exe** dosyasını indirip çalıştırman yeterli, kurulum gerekmez.
+Artık **Windows, Mac ve Android**'de çalışıyor.
 
-- Diyanet verisiyle namaz vakitleri, geri sayım, Windows bildirimi ve ezan sesleri
-- 📖 Kur'an-ı Kerim (114 sure, Diyanet meali, sesli dinleme)
-- 📅 İmsakiye (PDF / yazdır) • 🕋 Kıble • 🌙 Dini günler ve Ramazan modu
-- 📿 Zikirmatik • ✦ Esmaül Hüsna • ▣ Masaüstü widget'ı
-- 5 dil: Türkçe, English, Deutsch, Русский, العربية
-- Otomatik güncelleme
+| Sistem | Dosya |
+|---|---|
+| 💻 Windows | `ArifESER_EzanVakti.exe` (indir ve çalıştır) |
+| 🍎 Mac | `ArifESER_EzanVakti_Mac.dmg` (aç, uygulamayı Applications klasörüne sürükle) |
+| 📱 Android | `ArifESER_EzanVakti.apk` (indir ve kur) |
 
-> Windows SmartScreen "tanınmayan uygulama" uyarısı verirse: **Ek bilgi → Yine de çalıştır**.
+### Yenilikler
+- 📱 **Android uygulaması:** vakitler, Kur'an-ı Kerim (sesli), gerçek pusulayla kıble, zikirmatik, imsakiye, dini günler, Esmaül Hüsna, 5 dil
+- 🔔 **Uygulama kapalıyken de bildirim:** telefonda ve bilgisayarda vakit bildirimleri uygulama kapalıyken de gelir
+- 🏠 **Android ana ekran widget'ı:** sıradaki vakit, canlı geri sayım ve günün vakitleri
+- 🔄 **Güncellemeler menüsü:** sürüm notları ve tek tuşla güncelleme (Windows, Mac, Android)
+- 🍎 **Mac sürümü**
+
+> **Windows:** SmartScreen uyarı verirse **Ek bilgi → Yine de çalıştır**.
+> **Mac:** İlk açılışta uygulamaya **sağ tık → Aç** de.
+> **Android:** Kurarken "bilinmeyen kaynaklardan yükleme" izni istenirse izin ver.
 
 ---
-**English:** First release. Download **ArifESER_EzanVakti.exe** and run it — no installation needed.
-Prayer times (Diyanet), notifications & adhan, Holy Quran with audio, qibla, timetable, dhikr counter, 99 Names, desktop widget, 5 languages.
+**English:** Now on **Windows, Mac and Android**. New: Android app with home-screen widget, prayer notifications even when the app is closed, update menu, Mac version.

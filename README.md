@@ -1,9 +1,9 @@
 # 🕌 Arif ESER Ezan Vakti
 
-**Windows için ücretsiz ve açık kaynaklı namaz vakti uygulaması.**
+**Windows, Mac ve Android için ücretsiz ve açık kaynaklı namaz vakti uygulaması.**
 Vakitler **Diyanet İşleri Başkanlığı** verisinden alınır. Uygulamada Kur'an-ı Kerim (Diyanet meali ve sesli dinleme), kıble, imsakiye, dini günler, zikirmatik, Esmaül Hüsna ve masaüstü widget'ı da var.
 
-[⬇️ **En son sürümü indir (EXE)**](https://github.com/solo3220-png/arif-eser-ezan-vakti/releases/latest)
+[⬇️ **En son sürümü indir**](https://github.com/solo3220-png/arif-eser-ezan-vakti/releases/latest): 💻 Windows (`.exe`) • 🍎 Mac (`.dmg`) • 📱 Android (`.apk`)
 
 ![Vakitler](ekran_goruntuleri/vakitler.png)
 
@@ -22,7 +22,9 @@ Vakitler **Diyanet İşleri Başkanlığı** verisinden alınır. Uygulamada Kur
 | ✦ **Esmaül Hüsna** | 99 isim, Arapça yazılışları ve anlamları. Her gün bir isim öne çıkar. |
 | ▣ **Masaüstü widget'ı** | Sürüklenebilir. Küçük mod, saydamlık ve her zaman üstte seçenekleri var. |
 | 🌐 **5 dil** | Türkçe, English, Deutsch, Русский, العربية |
-| 🔄 **Otomatik güncelleme** | Yeni sürüm çıkınca uygulama haber verir ve kendini günceller. |
+| 📱 **Android** | Bütün sekmeler, gerçek pusulayla kıble, ana ekran widget'ı. |
+| 🔕 **Kapalıyken bildirim** | Uygulama kapalıyken de vakit bildirimi gelir (Windows, Mac, Android). |
+| 🔄 **Otomatik güncelleme** | Güncellemeler menüsünde sürüm notları görünür, tek tuşla güncellenir. |
 
 <p>
 <img src="ekran_goruntuleri/kuran.png" width="49%"> <img src="ekran_goruntuleri/kible.png" width="49%">
@@ -31,8 +33,10 @@ Vakitler **Diyanet İşleri Başkanlığı** verisinden alınır. Uygulamada Kur
 
 ## 🚀 Kurulum
 
-**Kolay yol:** [Releases](https://github.com/solo3220-png/arif-eser-ezan-vakti/releases/latest) sayfasından `ArifESER_EzanVakti.exe` dosyasını indirip çalıştır. Kurulum gerekmez.
-> Windows SmartScreen uyarı verirse: **Ek bilgi → Yine de çalıştır**.
+[Releases](https://github.com/solo3220-png/arif-eser-ezan-vakti/releases/latest) sayfasından sistemine uygun dosyayı indir:
+- 💻 **Windows:** `ArifESER_EzanVakti.exe`. SmartScreen uyarı verirse **Ek bilgi → Yine de çalıştır**'a bas.
+- 🍎 **Mac:** `ArifESER_EzanVakti_Mac.dmg`. Aç, uygulamayı **Applications** klasörüne sürükle. İlk açılışta **sağ tık → Aç** de.
+- 📱 **Android:** `ArifESER_EzanVakti.apk`. İndirip kur, "bilinmeyen kaynak" izni istenirse izin ver.
 
 **Kaynaktan çalıştırma (Python 3.10+):**
 ```bat
@@ -60,14 +64,15 @@ EXE yapmak için `exe_yap.bat` dosyasına çift tıkla.
 
 ## 🇬🇧 English
 
-**Free, open-source prayer times app for Windows.** Prayer times come from Türkiye's Presidency of Religious Affairs (Diyanet). The app also includes:
+**Free, open-source prayer times app for Windows, Mac and Android.** Prayer times come from Türkiye's Presidency of Religious Affairs (Diyanet). The app also includes:
 
 - Windows notifications with a custom adhan sound for each prayer, and a Ramadan mode with iftar/suhoor countdowns
 - The Holy Quran with translations and audio recitation
 - Qibla compass, a 30-day prayer timetable (PDF/print) and religious days
 - Dhikr counter, the 99 Names, and a desktop widget
-- 5 languages and automatic updates
+- An Android app with a home-screen widget, notifications even when the app is closed
+- 5 languages and automatic updates (Windows, Mac, Android)
 
-[Download the latest version](https://github.com/solo3220-png/arif-eser-ezan-vakti/releases/latest) and run `ArifESER_EzanVakti.exe`. No installation is needed.
+[Download the latest version](https://github.com/solo3220-png/arif-eser-ezan-vakti/releases/latest) (`.exe` for Windows, `.dmg` for Mac, `.apk` for Android).
 
 Made by **Arif ESER** with the AI assistant **Claude** (Anthropic). Licensed under the MIT License.

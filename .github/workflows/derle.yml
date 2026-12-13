@@ -1,4 +1,4 @@
-name: Windows EXE derle ve yayınla
+name: Derle ve yayınla (Windows, Mac, Android)
 
 on:
   release:
@@ -6,46 +6,133 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "EXE'nin ekleneceği sürüm etiketi (ör. v1.0)"
-        required: true
-        default: "v1.0"
+        description: "Dosyaların ekleneceği sürüm etiketi (ör. v1.1). Boş bırakırsan sadece derlenir."
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
+env:
+  ETIKET: ${{ github.event.release.tag_name || inputs.tag }}
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+  QT_QPA_PLATFORM: offscreen
+
 jobs:
-  derle:
+  windows:
     runs-on: windows-latest
-    env:
-      PYTHONUTF8: "1"
-      PYTHONIOENCODING: "utf-8"
-      QT_QPA_PLATFORM: offscreen
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      - name: Paketleri kur
-        run: python -m pip install -r requirements.txt pyinstaller
-
-      - name: İkon oluştur
-        run: python ezan_vakti.py --ikon
-
       - name: EXE derle
-        run: python -m PyInstaller --noconfirm --onefile --windowed --name ArifESER_EzanVakti --icon ikon.ico ezan_vakti.py
-
-      - name: EXE'yi sakla
-        uses: actions/upload-artifact@v4
+        run: |
+          set -o pipefail
+          { python -m pip install -r requirements.txt pyinstaller \
+            && python ezan_vakti.py --ikon \
+            && python -m PyInstaller --noconfirm --onefile --windowed --name ArifESER_EzanVakti --icon ikon.ico ezan_vakti.py ; } 2>&1 | tee "$RUNNER_TEMP/derleme.log"
+      - uses: actions/upload-artifact@v4
         with:
-          name: ArifESER_EzanVakti
+          name: windows
           path: dist/ArifESER_EzanVakti.exe
-
       - name: Release'e ekle
+        if: env.ETIKET != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.release.tag_name || inputs.tag }}
-          name: Arif ESER Ezan Vakti ${{ github.event.release.tag_name || inputs.tag }}
+          tag_name: ${{ env.ETIKET }}
+          name: Arif ESER Ezan Vakti ${{ env.ETIKET }}
           body_path: SURUM_NOTLARI.md
           files: dist/ArifESER_EzanVakti.exe
+      - name: Hata günlüğünü kaydet
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash araclar/gunluk_gonder.sh windows
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Mac uygulaması ve DMG derle
+        run: |
+          set -o pipefail
+          { python -m pip install -r requirements.txt pyinstaller pillow \
+            && python ezan_vakti.py --ikon \
+            && python -m PyInstaller --noconfirm --windowed --name ArifESER_EzanVakti --icon ikon.png \
+                 --osx-bundle-identifier com.arifeser.ezanvakti ezan_vakti.py \
+            && mkdir -p dmg \
+            && cp -R dist/ArifESER_EzanVakti.app "dmg/Arif ESER Ezan Vakti.app" \
+            && ln -s /Applications dmg/Applications \
+            && hdiutil create -volname "Arif ESER Ezan Vakti" -srcfolder dmg -ov -format UDZO ArifESER_EzanVakti_Mac.dmg ; } 2>&1 | tee "$RUNNER_TEMP/derleme.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: ArifESER_EzanVakti_Mac.dmg
+      - name: Release'e ekle
+        if: env.ETIKET != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.ETIKET }}
+          files: ArifESER_EzanVakti_Mac.dmg
+      - name: Hata günlüğünü kaydet
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash araclar/gunluk_gonder.sh mac
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_SIFRE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: İmza anahtarını hazırla
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/anahtar.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/anahtar.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$KS_SIFRE" >> "$GITHUB_ENV"
+      - name: APK derle
+        working-directory: mobil
+        run: |
+          set -o pipefail
+          SURUM="${ETIKET#v}"; [ -z "$SURUM" ] && SURUM="1.1"
+          { flutter --version \
+            && flutter create --platforms=android --org com.arifeser --project-name ezan_vakti . \
+            && rm -rf test \
+            && python3 ../araclar/android_yama.py \
+            && flutter pub get \
+            && flutter build apk --release --build-name "$SURUM" --build-number ${{ github.run_number }} ; } 2>&1 | tee "$RUNNER_TEMP/derleme.log"
+          cp build/app/outputs/flutter-apk/app-release.apk ../ArifESER_EzanVakti.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: ArifESER_EzanVakti.apk
+      - name: Release'e ekle
+        if: env.ETIKET != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.ETIKET }}
+          files: ArifESER_EzanVakti.apk
+      - name: Hata günlüğünü kaydet
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash araclar/gunluk_gonder.sh android

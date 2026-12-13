@@ -23,6 +23,8 @@ import random
 import tempfile
 import subprocess
 import datetime as dt
+import plistlib
+from xml.sax.saxutils import escape as xml_kacis
 
 import requests
 from PySide6.QtCore import (Qt, QTimer, QObject, Signal, QRunnable, QThreadPool,
@@ -40,7 +42,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QLabel, QFram
                                QSlider, QAbstractItemView, QListWidget, QListWidgetItem,
                                QTextBrowser)
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
+from PySide6.QtNetwork import QLocalServer, QLocalSocket, QNetworkAccessManager, QNetworkRequest, QNetworkReply
 from PySide6.QtPrintSupport import QPrinter, QPrintDialog
 
 import diller
@@ -58,7 +60,7 @@ except ImportError:
 #  Sabitler
 # ──────────────────────────────────────────────────────────────
 APP_ADI = "Arif ESER Ezan Vakti"
-SURUM = "1.0"
+SURUM = "1.1"
 EPOSTA = ""   # ← İletişim e-posta adresini tırnakların arasına yaz (Hakkımızda'da görünür)
 GITHUB_REPO = "solo3220-png/arif-eser-ezan-vakti"   # güncellemeler bu deponun "Releases" bölümünden gelir
 
@@ -71,7 +73,15 @@ ALTIN_ACIK = "#E9D58A"
 KREM = "#F5EFD9"
 FIRUZE = "#2BB3A3"
 
-VERI_DIZINI = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "EzanVakti")
+IS_WIN = sys.platform == "win32"
+IS_MAC = sys.platform == "darwin"
+if os.environ.get("APPDATA"):
+    _TABAN = os.environ["APPDATA"]
+elif IS_MAC:
+    _TABAN = os.path.expanduser("~/Library/Application Support")
+else:
+    _TABAN = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
+VERI_DIZINI = os.path.join(_TABAN, "EzanVakti")
 KURAN_DIZINI = os.path.join(VERI_DIZINI, "kuran")
 os.makedirs(KURAN_DIZINI, exist_ok=True)
 AYAR_DOSYASI = os.path.join(VERI_DIZINI, "ayarlar.json")
@@ -328,6 +338,7 @@ VARSAYILAN_AYAR = {
     "cuma_dk": 45,
     "dini_bildirim": True,
     "dini_bildirim_son": "",
+    "kapali_bildirim": True,
     "widget_acik": True,
     "widget_ustte": True,
     "widget_kucuk": False,
@@ -413,6 +424,12 @@ def windows_bildirim_sesi():
     if winsound:
         try:
             winsound.PlaySound("SystemNotification", winsound.SND_ALIAS | winsound.SND_ASYNC)
+            return
+        except Exception:
+            pass
+    if IS_MAC:
+        try:
+            subprocess.Popen(["afplay", "/System/Library/Sounds/Glass.aiff"])
             return
         except Exception:
             pass
@@ -730,9 +747,11 @@ def son_surumu_getir():
         return None
     r.raise_for_status()
     d = r.json()
-    exe = next((a["browser_download_url"] for a in d.get("assets", [])
-                if a["name"].lower().endswith(".exe")), None)
-    return {"surum": d.get("tag_name", ""), "notlar": d.get("body") or "", "exe": exe,
+    uzanti = ".exe" if IS_WIN else (".dmg" if IS_MAC else None)
+    dosya = next((a for a in d.get("assets", []) if uzanti and a["name"].lower().endswith(uzanti)), None)
+    return {"surum": d.get("tag_name", ""), "notlar": d.get("body") or "",
+            "dosya": dosya["browser_download_url"] if dosya else None,
+            "dosya_adi": dosya["name"] if dosya else "", "boyut": dosya["size"] if dosya else 0,
             "sayfa": d.get("html_url", f"https://github.com/{GITHUB_REPO}/releases")}
 
 
@@ -857,7 +876,8 @@ def desen_ciz(p, alan, alfa=26, aralik=74):
         satir += 1
 
 
-ARAPCA_FONTLAR = ["Amiri", "Traditional Arabic", "Arabic Typesetting", "Sakkal Majalla", "Segoe UI"]
+ARAPCA_FONTLAR = ["Amiri", "Traditional Arabic", "Arabic Typesetting", "Sakkal Majalla", "Geeza Pro",
+                  "Al Bayan", "Damascus", "Segoe UI"]
 
 
 def arapca_font(boyut, kalin=True):
@@ -906,10 +926,105 @@ class SesCalar(QObject):
 def _calistirma_komutu():
     if getattr(sys, "frozen", False):
         return sys.executable, []
-    return sys.executable, [os.path.abspath(__file__)]
+    py = sys.executable
+    if IS_WIN and py.lower().endswith("python.exe"):
+        py = py[:-len("python.exe")] + "pythonw.exe"
+    return py, [os.path.abspath(__file__)]
+
+
+def _gizli_calistir(komut):
+    ek = {"creationflags": 0x08000000} if IS_WIN else {}
+    try:
+        return subprocess.run(komut, capture_output=True, timeout=30, **ek)
+    except Exception as e:
+        print("Komut çalıştırılamadı:", komut[0], e)
+
+
+MAC_BASLANGIC = os.path.expanduser("~/Library/LaunchAgents/com.arifeser.ezanvakti.plist")
+MAC_BILDIRIM = os.path.expanduser("~/Library/LaunchAgents/com.arifeser.ezanvakti.bildirim.plist")
+WIN_GOREV = "ArifESER_EzanVakti_Bildirim"
+
+
+def _mac_plist_yaz(yol, icerik):
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    if os.path.exists(yol):
+        _gizli_calistir(["launchctl", "unload", yol])
+    with open(yol, "wb") as f:
+        plistlib.dump(icerik, f)
+    _gizli_calistir(["launchctl", "load", yol])
+
+
+def _mac_plist_sil(yol):
+    if os.path.exists(yol):
+        _gizli_calistir(["launchctl", "unload", yol])
+        os.remove(yol)
+
+
+def yaklasan_vakitler(liste, ayar, gun_sayisi=7):
+    simdi = dt.datetime.now()
+    zamanlar = []
+    for fark in range(gun_sayisi + 1):
+        gun = simdi.date() + dt.timedelta(days=fark)
+        for anahtar, zaman in gun_saatleri(gun_kaydi(liste, gun), gun).items():
+            if ayar["bildirim"].get(anahtar, True) and zaman > simdi + dt.timedelta(minutes=1):
+                zamanlar.append(zaman)
+    return sorted(zamanlar)[:48]
+
+
+def bildirimleri_zamanla(ayar, liste):
+    """Uygulama tamamen kapalıyken de vakit bildirimi gelsin diye vakitleri işletim sistemine bildirir.
+    Windows: Görev Zamanlayıcı  •  Mac: launchd (LaunchAgent)"""
+    zamanlar = yaklasan_vakitler(liste, ayar) if ayar.get("kapali_bildirim", True) else []
+    program, argumanlar = _calistirma_komutu()
+    if IS_WIN:
+        if not zamanlar:
+            _gizli_calistir(["schtasks", "/Delete", "/TN", WIN_GOREV, "/F"])
+            return
+        tetikler = "".join(f"<TimeTrigger><StartBoundary>{z.strftime('%Y-%m-%dT%H:%M:%S')}</StartBoundary>"
+                           "<Enabled>true</Enabled></TimeTrigger>" for z in zamanlar)
+        arg = " ".join(f'"{a}"' for a in argumanlar + ["--bildirim"])
+        xml = ('<?xml version="1.0" encoding="UTF-16"?>\n'
+               '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">'
+               '<RegistrationInfo><Description>Arif ESER Ezan Vakti - namaz vakti bildirimi</Description>'
+               f'</RegistrationInfo><Triggers>{tetikler}</Triggers>'
+               '<Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType>'
+               '<RunLevel>LeastPrivilege</RunLevel></Principal></Principals>'
+               '<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>'
+               '<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>'
+               '<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>'
+               '<StartWhenAvailable>false</StartWhenAvailable><ExecutionTimeLimit>PT10M</ExecutionTimeLimit>'
+               '<Enabled>true</Enabled></Settings>'
+               f'<Actions Context="Author"><Exec><Command>{xml_kacis(program)}</Command>'
+               f'<Arguments>{xml_kacis(arg)}</Arguments></Exec></Actions></Task>')
+        yol = os.path.join(VERI_DIZINI, "bildirim_gorevi.xml")
+        with open(yol, "w", encoding="utf-16") as f:
+            f.write(xml)
+        _gizli_calistir(["schtasks", "/Create", "/TN", WIN_GOREV, "/XML", yol, "/F"])
+    elif IS_MAC:
+        if not zamanlar:
+            _mac_plist_sil(MAC_BILDIRIM)
+            return
+        _mac_plist_yaz(MAC_BILDIRIM, {
+            "Label": "com.arifeser.ezanvakti.bildirim",
+            "ProgramArguments": [program, *argumanlar, "--bildirim"],
+            "StartCalendarInterval": [{"Month": z.month, "Day": z.day, "Hour": z.hour, "Minute": z.minute}
+                                      for z in zamanlar],
+        })
 
 
 def baslangic_ayarla(acik):
+    if IS_MAC:
+        try:
+            if acik:
+                program, argumanlar = _calistirma_komutu()
+                _mac_plist_yaz(MAC_BASLANGIC, {"Label": "com.arifeser.ezanvakti",
+                                               "ProgramArguments": [program, *argumanlar, "--gizli"],
+                                               "RunAtLoad": True})
+            else:
+                _mac_plist_sil(MAC_BASLANGIC)
+        except Exception as e:
+            print("Başlangıç ayarı yapılamadı:", e)
+        return
     if not winreg:
         return
     yol = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -935,7 +1050,7 @@ def baslangic_ayarla(acik):
 #  Stil
 # ──────────────────────────────────────────────────────────────
 STIL = f"""
-QWidget {{ color: {KREM}; font-family: 'Segoe UI'; font-size: 14px; }}
+QWidget {{ color: {KREM}; font-family: 'Segoe UI', 'SF Pro Text', 'Helvetica Neue', 'Arial'; font-size: 14px; }}
 QToolButton#baslikBtn {{ background: transparent; color: {ALTIN_ACIK}; border: none;
     font-size: 17px; padding: 4px 12px; border-radius: 6px; }}
 QToolButton#baslikBtn:hover {{ background: rgba(212,175,55,0.20); }}
@@ -1474,7 +1589,11 @@ class AyarlarPenceresi(QDialog):
         self.chk_dini = QCheckBox(t("Kandil, bayram ve mübarek günleri bildir (bir gün önceden ve o gün)"))
         self.chk_dini.setChecked(ayar.get("dini_bildirim", True))
         sl.addWidget(self.chk_dini, n + 4, 0, 1, 5)
-        sl.setRowStretch(n + 5, 1)
+        self.chk_kapali = QCheckBox(t("Uygulama tamamen kapalıyken de vakit bildirimi gelsin"))
+        self.chk_kapali.setChecked(ayar.get("kapali_bildirim", True))
+        self.chk_kapali.setVisible(IS_WIN or IS_MAC)
+        sl.addWidget(self.chk_kapali, n + 5, 0, 1, 5)
+        sl.setRowStretch(n + 6, 1)
         self.sekmeler.addTab(s_ses, t("🔔 Bildirim ve Sesler"))
 
         # ---- Widget ----
@@ -1524,8 +1643,8 @@ class AyarlarPenceresi(QDialog):
         ggl.addWidget(self.chk_baslangic)
         ggl.addWidget(self.chk_guncelle)
         gs = QHBoxLayout()
-        b_g = QPushButton(t("Güncellemeleri şimdi denetle"))
-        b_g.clicked.connect(lambda: self.ana.guncelleme_denetle(sessiz=False))
+        b_g = QPushButton(t("🔄 Güncellemeler…"))
+        b_g.clicked.connect(lambda: GuncellemePenceresi(self.ana).exec())
         gs.addWidget(b_g)
         gs.addWidget(QLabel(t("Sürüm {surum}").format(surum=SURUM)))
         gs.addStretch()
@@ -1669,6 +1788,7 @@ class AyarlarPenceresi(QDialog):
             "cuma_aktif": self.chk_cuma.isChecked(),
             "cuma_dk": self.spn_cuma.value(),
             "dini_bildirim": self.chk_dini.isChecked(),
+            "kapali_bildirim": self.chk_kapali.isChecked(),
             "widget_acik": self.chk_widget.isChecked(),
             "widget_ustte": self.chk_ustte.isChecked(),
             "widget_kucuk": self.chk_kucuk.isChecked(),
@@ -1688,6 +1808,144 @@ class AyarlarPenceresi(QDialog):
     def reject(self):
         self.ses.durdur()
         super().reject()
+
+
+# ──────────────────────────────────────────────────────────────
+#  Güncellemeler
+# ──────────────────────────────────────────────────────────────
+class GuncellemePenceresi(QDialog):
+    def __init__(self, ana, sonuc=None):
+        super().__init__(ana if ana.isVisible() else None)
+        self.ana = ana
+        self.sonuc = None
+        self.cevap = None
+        self.ag = QNetworkAccessManager(self)
+        self.setWindowTitle(f"{APP_ADI} — {t('Güncellemeler')}")
+        self.setWindowIcon(QIcon(ikon_ciz()))
+        self.resize(620, 520)
+        lay = QVBoxLayout(self)
+        lay.addWidget(etiket(t("🔄 Güncellemeler"), 20, ALTIN, True))
+        self.lbl_surum = etiket(t("Kurulu sürüm: v{surum}").format(surum=SURUM), 14)
+        self.lbl_yeni = etiket("", 15, ALTIN_ACIK, True)
+        lay.addWidget(self.lbl_surum)
+        lay.addWidget(self.lbl_yeni)
+        lay.addWidget(etiket(t("Sürüm notları"), 13, ALTIN))
+        self.notlar = QTextBrowser()
+        self.notlar.setOpenExternalLinks(True)
+        lay.addWidget(self.notlar, 1)
+        self.ilerleme = QProgressBar()
+        self.ilerleme.setFixedHeight(10)
+        self.ilerleme.setTextVisible(False)
+        self.ilerleme.hide()
+        lay.addWidget(self.ilerleme)
+        self.lbl_durum = etiket("", 12, ALTIN_ACIK)
+        self.lbl_durum.setWordWrap(True)
+        lay.addWidget(self.lbl_durum)
+        sira = QHBoxLayout()
+        self.btn_denetle = QPushButton(t("↻ Denetle"))
+        self.btn_denetle.clicked.connect(self.denetle)
+        self.btn_kur = QPushButton(t("⬇ İndir ve kur"))
+        self.btn_kur.clicked.connect(self.indir)
+        self.btn_kur.setEnabled(False)
+        self.btn_atla = QPushButton(t("Bu sürümü atla"))
+        self.btn_atla.clicked.connect(self.atla)
+        self.btn_atla.hide()
+        b_sayfa = QPushButton("GitHub")
+        b_sayfa.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(f"https://github.com/{GITHUB_REPO}/releases")))
+        b_kapat = QPushButton(t("Kapat"))
+        b_kapat.clicked.connect(self.reject)
+        for b in (self.btn_denetle, self.btn_kur, self.btn_atla):
+            sira.addWidget(b)
+        sira.addStretch()
+        sira.addWidget(b_sayfa)
+        sira.addWidget(b_kapat)
+        lay.addLayout(sira)
+        if sonuc:
+            self.goster(sonuc)
+        else:
+            self.denetle()
+
+    def denetle(self):
+        self.btn_denetle.setEnabled(False)
+        self.lbl_durum.setText(t("Denetleniyor…"))
+        arkaplanda(son_surumu_getir, bitti=self.goster, hata=self._hata)
+
+    def _hata(self, mesaj):
+        self.btn_denetle.setEnabled(True)
+        self.lbl_durum.setText(t("Güncelleme denetlenemedi:") + " " + mesaj[:80])
+
+    def goster(self, s):
+        self.btn_denetle.setEnabled(True)
+        self.sonuc = s
+        if not s:
+            self.lbl_yeni.setText(t("Henüz yayınlanmış sürüm yok."))
+            self.lbl_durum.setText("")
+            return
+        self.notlar.setMarkdown(s.get("notlar") or "")
+        yeni = surum_tuple(s["surum"]) > surum_tuple(SURUM)
+        if yeni:
+            self.lbl_yeni.setText(t("Yeni sürüm var: {yeni} (sende v{eski})").format(yeni=s["surum"], eski=SURUM))
+        else:
+            self.lbl_yeni.setText(t("Uygulama güncel (v{surum}).").format(surum=SURUM))
+        self.btn_kur.setEnabled(yeni)
+        self.btn_atla.setVisible(yeni)
+        if yeni and not s.get("dosya"):
+            self.lbl_durum.setText(t("Bu sistem için hazır dosya yok; GitHub sayfasından indirebilirsin."))
+        else:
+            self.lbl_durum.setText("")
+
+    def atla(self):
+        if self.sonuc:
+            self.ana.ayar["atlanan_surum"] = self.sonuc["surum"]
+            ayar_kaydet(self.ana.ayar)
+        self.reject()
+
+    def indir(self):
+        s = self.sonuc
+        if not s:
+            return
+        if not s.get("dosya") or not getattr(sys, "frozen", False):
+            QDesktopServices.openUrl(QUrl(s["sayfa"]))
+            return
+        self.btn_kur.setEnabled(False)
+        self.btn_denetle.setEnabled(False)
+        self.ilerleme.show()
+        self.ilerleme.setRange(0, 0)
+        self.lbl_durum.setText(t("Güncelleme indiriliyor…"))
+        istek = QNetworkRequest(QUrl(s["dosya"]))
+        istek.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
+                           QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy)
+        istek.setHeader(QNetworkRequest.KnownHeaders.UserAgentHeader, OTURUM.headers["User-Agent"])
+        self.cevap = self.ag.get(istek)
+        self.cevap.downloadProgress.connect(self._ilerleme)
+        self.cevap.finished.connect(self._indi)
+
+    def _ilerleme(self, alinan, toplam):
+        if toplam > 0:
+            self.ilerleme.setRange(0, 1000)
+            self.ilerleme.setValue(int(1000 * alinan / toplam))
+            self.lbl_durum.setText(t("Güncelleme indiriliyor…") + f"  {alinan / 1048576:.1f} / {toplam / 1048576:.1f} MB")
+
+    def _indi(self):
+        cevap = self.cevap
+        if cevap.error() != QNetworkReply.NetworkError.NoError:
+            self.lbl_durum.setText(t("İndirme başarısız:") + " " + cevap.errorString())
+            self.btn_kur.setEnabled(True)
+            self.btn_denetle.setEnabled(True)
+            return
+        hedef = os.path.join(tempfile.gettempdir(), self.sonuc.get("dosya_adi") or "ArifESER_EzanVakti_yeni")
+        with open(hedef, "wb") as f:
+            f.write(bytes(cevap.readAll()))
+        cevap.deleteLater()
+        self.ilerleme.setValue(1000)
+        if IS_WIN:
+            self.lbl_durum.setText(t("Kuruluyor, uygulama yeniden açılacak…"))
+            QTimer.singleShot(600, lambda: self.ana._guncellemeyi_kur(hedef))
+        elif IS_MAC:
+            subprocess.Popen(["open", hedef])
+            QMessageBox.information(self, APP_ADI, t("Açılan pencerede uygulamayı Uygulamalar (Applications) "
+                                                    "klasörüne sürükle, ardından yeniden aç."))
+            self.ana.cikis()
 
 
 # ──────────────────────────────────────────────────────────────
@@ -2338,6 +2596,14 @@ class EsmaSayfasi(QWidget):
                                     and metin.strip() not in arapca)
 
 
+def konum_metni(ayar):
+    if not ayar.get("ilce_id"):
+        return t("Konum seçilmedi")
+    ilce, sehir = tr_baslik(ayar["ilce_adi"]), tr_baslik(ayar["sehir_adi"])
+    ad = ayar.get("gorunen_ad") or ilce
+    return sehir if sadelestir(ad) == sadelestir(sehir) else f"{ad} / {sehir}"
+
+
 def gunun_esmasi_no(gun=None):
     return (gun or dt.date.today()).toordinal() % len(ESMAUL_HUSNA)
 
@@ -2561,7 +2827,7 @@ class AnaPencere(QMainWindow):
         m.addAction(t("Ayarlar"), self.ayarlari_ac)
         m.addAction(t("Hakkımızda"), lambda: self.bilgi_ac(0))
         m.addAction(t("Özellikler"), lambda: self.bilgi_ac(1))
-        m.addAction(t("Güncellemeleri denetle"), lambda: self.guncelleme_denetle(sessiz=False))
+        m.addAction(t("🔄 Güncellemeler"), lambda: self.guncelleme_denetle(sessiz=False))
         m.addSeparator()
         m.addAction(t("Çıkış"), self.cikis)
         self.tepsi.setContextMenu(m)
@@ -2690,6 +2956,7 @@ class AnaPencere(QMainWindow):
             self.son_gun = None
             self.konum_yazisini_guncelle()
             self.tik()
+            self.zamanlamayi_yenile()
 
     def _ilk_konum(self, k):
         self.ayar.update(k)
@@ -2701,11 +2968,7 @@ class AnaPencere(QMainWindow):
                                .format(yer=self.konum_metni()), QIcon(ikon_ciz()), 6000)
 
     def konum_metni(self):
-        if not self.ayar.get("ilce_id"):
-            return t("Konum seçilmedi")
-        ilce, sehir = tr_baslik(self.ayar["ilce_adi"]), tr_baslik(self.ayar["sehir_adi"])
-        ad = self.ayar.get("gorunen_ad") or ilce
-        return sehir if sadelestir(ad) == sadelestir(sehir) else f"{ad} / {sehir}"
+        return konum_metni(self.ayar)
 
     def konum_yazisini_guncelle(self):
         self.baslik.lbl_konum.setText("📍 " + self.konum_metni())
@@ -2739,9 +3002,14 @@ class AnaPencere(QMainWindow):
             arkaplanda(vakitleri_getir, self.ayar["ilce_id"],
                        bitti=self._vakitler_geldi, hata=self._vakit_hatasi)
 
+    def zamanlamayi_yenile(self):
+        if self.vakitler and (IS_WIN or IS_MAC):
+            arkaplanda(bildirimleri_zamanla, json.loads(json.dumps(self.ayar)), list(self.vakitler))
+
     def _vakitler_geldi(self, veri):
         self._veri_yukleniyor = False
         self.vakitler = veri
+        self.zamanlamayi_yenile()
         self.son_gun = None
         self.lbl_durum.setText(t("Kaynak: Diyanet İşleri Başkanlığı") + "  •  " +
                                t("Güncellendi: {zaman}").format(zaman=dt.datetime.now().strftime('%d.%m.%Y %H:%M'))
@@ -2864,37 +3132,16 @@ class AnaPencere(QMainWindow):
 
     # ---------- güncelleme ----------
     def guncelleme_denetle(self, sessiz=True):
-        def hata(m):
-            if not sessiz:
-                QMessageBox.warning(self, APP_ADI, t("Güncelleme denetlenemedi:") + f"\n{m}")
-        arkaplanda(son_surumu_getir, bitti=lambda s: self._surum_geldi(s, sessiz), hata=hata)
+        if not sessiz:
+            GuncellemePenceresi(self).exec()
+            return
+        arkaplanda(son_surumu_getir, bitti=lambda s: self._surum_geldi(s, True))
 
     def _surum_geldi(self, s, sessiz):
-        if not s or surum_tuple(s["surum"]) <= surum_tuple(SURUM):
-            if not sessiz:
-                QMessageBox.information(self, APP_ADI, t("Uygulama güncel (v{surum}).").format(surum=SURUM))
+        yeni = s and surum_tuple(s["surum"]) > surum_tuple(SURUM)
+        if sessiz and (not yeni or self.ayar.get("atlanan_surum") == s["surum"]):
             return
-        if sessiz and self.ayar.get("atlanan_surum") == s["surum"]:
-            return
-        kutu = QMessageBox(self if self.isVisible() else None)
-        kutu.setWindowTitle(f"{APP_ADI} — {t('Yeni sürüm')}")
-        kutu.setText("<b>" + t("Yeni sürüm var: {yeni} (sende v{eski})").format(yeni=s["surum"], eski=SURUM) + "</b>")
-        kutu.setInformativeText((s["notlar"][:600] or "") + "\n\n" + t("Şimdi güncellensin mi?"))
-        b_evet = kutu.addButton(t("Güncelle"), QMessageBox.AcceptRole)
-        kutu.addButton(t("Sonra"), QMessageBox.RejectRole)
-        b_atla = kutu.addButton(t("Bu sürümü atla"), QMessageBox.DestructiveRole)
-        kutu.exec()
-        if kutu.clickedButton() is b_atla:
-            self.ayar["atlanan_surum"] = s["surum"]
-            ayar_kaydet(self.ayar)
-        elif kutu.clickedButton() is b_evet:
-            if getattr(sys, "frozen", False) and s.get("exe"):
-                hedef = os.path.join(tempfile.gettempdir(), "ArifESER_EzanVakti_yeni.exe")
-                self.lbl_durum.setText(t("Güncelleme indiriliyor…"))
-                arkaplanda(dosya_indir, s["exe"], hedef, bitti=self._guncellemeyi_kur,
-                           hata=lambda m: QMessageBox.warning(self, APP_ADI, t("İndirme başarısız:") + f"\n{m}"))
-            else:
-                QDesktopServices.openUrl(QUrl(s["sayfa"]))
+        GuncellemePenceresi(self, s).exec()
 
     def _guncellemeyi_kur(self, yeni):
         mevcut = sys.executable
@@ -2929,6 +3176,7 @@ class AnaPencere(QMainWindow):
                                   f"({ESMAUL_HUSNA[i][1]})" + (f" — {anlam}" if anlam else ""))
             self.gunun_ayeti()
             self.veri_kontrol()
+            self.zamanlamayi_yenile()
             sayfa = self.sayfalar.currentWidget()
             if hasattr(sayfa, "guncelle") and sayfa is not self.kuran:
                 sayfa.guncelle()
@@ -3034,14 +3282,74 @@ class AnaPencere(QMainWindow):
 TEKIL_AD = "ArifEser.EzanVakti.Tekil"
 
 
+def bildirim_modu():
+    """İşletim sisteminin zamanlayıcısı vakit girince bunu çalıştırır (ana uygulama kapalıyken bildirim)."""
+    app = QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)
+    app.setStyleSheet(STIL)
+    soket = QLocalSocket()
+    soket.connectToServer(TEKIL_AD)
+    if soket.waitForConnected(300):
+        return                      # ana uygulama açık; bildirimi o gösterir
+    ayar = ayar_yukle()
+    dil_ayarla(ayar.get("dil", "tr"))
+    liste = onbellekten_vakitler(ayar.get("ilce_id", ""))
+    simdi = dt.datetime.now()
+    kayit = gun_kaydi(liste, simdi.date())
+    bulunan = None
+    for anahtar, zaman in gun_saatleri(kayit, simdi.date()).items():
+        if ayar["bildirim"].get(anahtar, True) and -60 <= (simdi - zaman).total_seconds() <= 300:
+            bulunan = (anahtar, zaman)
+    if not bulunan:
+        return
+    anahtar, zaman = bulunan
+    metin = bildirim_metni(anahtar)
+    h = hicri_coz(kayit)
+    if h and h[1] == 9 and anahtar == "Aksam":
+        metin = t("İftar vakti! Allah oruçlarınızı kabul etsin.")
+    elif h and h[1] == 9 and anahtar == "Imsak":
+        metin = t("İmsak vakti girdi, sahur sona erdi. Hayırlı oruçlar.")
+
+    def uygulamayi_ac():
+        program, argumanlar = _calistirma_komutu()
+        QProcess.startDetached(program, argumanlar)
+        app.quit()
+
+    ses = SesCalar()
+    tepsi = QSystemTrayIcon(QIcon(ikon_ciz()))
+    menu = QMenu()
+    menu.addAction(t("Ezanı durdur"), lambda: (ses.durdur(), app.quit()))
+    menu.addAction(t("Ana pencereyi aç"), uygulamayi_ac)
+    tepsi.setContextMenu(menu)
+    tepsi.messageClicked.connect(uygulamayi_ac)
+    tepsi.show()
+    tepsi.showMessage(t("🕌 {vakit} Vakti — {saat}").format(vakit=vakit_ad(anahtar), saat=zaman.strftime("%H:%M")),
+                      f"{metin}\n{konum_metni(ayar)}", QIcon(ikon_ciz()), 15000)
+    yol = ayar["sesler"].get(anahtar, "")
+    ses.cal(yol)
+    if yol and os.path.isfile(yol):
+        ses.oynatici.mediaStatusChanged.connect(
+            lambda d: QTimer.singleShot(2000, app.quit) if d == QMediaPlayer.MediaStatus.EndOfMedia else None)
+        QTimer.singleShot(6 * 60 * 1000, app.quit)
+    else:
+        QTimer.singleShot(20000, app.quit)
+    app.exec()
+    tepsi.hide()
+
+
 def main():
     if "--ikon" in sys.argv:          # EXE için ikon.ico üretir
         app = QApplication(sys.argv)
+        ikon_ciz(512).save("ikon.png", "PNG")
         if not ikon_ciz(256).save("ikon.ico", "ICO"):
             ikon_ciz(256).save("ikon.png", "PNG")
             print("ICO yazilamadi, ikon.png olusturuldu")
             sys.exit(1)
         print("ikon.ico olusturuldu")
+        return
+
+    if "--bildirim" in sys.argv:
+        bildirim_modu()
         return
 
     if "--yeniden" in sys.argv:       # yeniden başlatmada eski kopyanın kapanmasını bekle
