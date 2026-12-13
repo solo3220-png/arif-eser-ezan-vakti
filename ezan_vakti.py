@@ -3037,8 +3037,11 @@ TEKIL_AD = "ArifEser.EzanVakti.Tekil"
 def main():
     if "--ikon" in sys.argv:          # EXE için ikon.ico üretir
         app = QApplication(sys.argv)
-        ikon_ciz(256).save("ikon.ico")
-        print("ikon.ico oluşturuldu")
+        if not ikon_ciz(256).save("ikon.ico", "ICO"):
+            ikon_ciz(256).save("ikon.png", "PNG")
+            print("ICO yazilamadi, ikon.png olusturuldu")
+            sys.exit(1)
+        print("ikon.ico olusturuldu")
         return
 
     if "--yeniden" in sys.argv:       # yeniden başlatmada eski kopyanın kapanmasını bekle
