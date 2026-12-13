@@ -34,7 +34,7 @@ def manifest():
     satirlar = "".join(f'    <uses-permission android:name="android.permission.{i}" />\n' for i in izinler
                        if f"android.permission.{i}\"" not in s)
     s = s.replace("<application", satirlar + "    <application", 1)
-    s = re.sub(r'android:label="[^"]*"', 'android:label="Ezan Vakti"', s, count=1)
+    s = re.sub(r'android:label="[^"]*"', 'android:label="Arif ESER Ezan Vakti"', s, count=1)
     alicilar = """
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
@@ -46,7 +46,7 @@ def manifest():
             </intent-filter>
         </receiver>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
-        <receiver android:name=".VakitWidget" android:exported="true" android:label="Ezan Vakti">
+        <receiver android:name=".VakitWidget" android:exported="true" android:label="Arif ESER Ezan Vakti">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

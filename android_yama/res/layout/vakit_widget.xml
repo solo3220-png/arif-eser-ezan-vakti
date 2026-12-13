@@ -59,4 +59,14 @@
         <TextView android:id="@+id/v4" style="@style/WidgetVakit" />
         <TextView android:id="@+id/v5" style="@style/WidgetVakit" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="☪ Arif ESER Ezan Vakti"
+        android:textColor="#B3D4AF37"
+        android:textSize="9sp" />
 </LinearLayout>
