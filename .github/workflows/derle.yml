@@ -1,8 +1,8 @@
 name: Windows EXE derle ve yayınla
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -36,9 +36,10 @@ jobs:
           path: dist/ArifESER_EzanVakti.exe
 
       - name: GitHub Release oluştur
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
-          name: Arif ESER Ezan Vakti ${{ github.ref_name }}
+          tag_name: ${{ github.event.release.tag_name }}
+          name: Arif ESER Ezan Vakti ${{ github.event.release.tag_name }}
           body_path: SURUM_NOTLARI.md
           files: dist/ArifESER_EzanVakti.exe
