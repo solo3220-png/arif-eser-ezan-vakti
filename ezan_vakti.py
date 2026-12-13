@@ -60,7 +60,7 @@ except ImportError:
 #  Sabitler
 # ──────────────────────────────────────────────────────────────
 APP_ADI = "Arif ESER Ezan Vakti"
-SURUM = "1.1.1"
+SURUM = "1.1.2"
 EPOSTA = ""   # ← İletişim e-posta adresini tırnakların arasına yaz (Hakkımızda'da görünür)
 GITHUB_REPO = "solo3220-png/arif-eser-ezan-vakti"   # güncellemeler bu deponun "Releases" bölümünden gelir
 
@@ -1323,8 +1323,8 @@ class KiblePusulasi(QWidget):
 #  Masaüstü widget'ı
 # ──────────────────────────────────────────────────────────────
 class MasaustuWidget(QWidget):
-    NORMAL = QSize(330, 262)
-    KUCUK = QSize(236, 104)
+    NORMAL = QSize(330, 278)
+    KUCUK = QSize(236, 120)
 
     def __init__(self, ana):
         super().__init__()
@@ -1370,6 +1370,8 @@ class MasaustuWidget(QWidget):
             al.addWidget(l)
             self.mini[anahtar] = l
         lay.addWidget(self.alt)
+        self.lbl_imza = etiket(f"☪ {APP_ADI}", 10, ALTIN, hiza=Qt.AlignCenter)
+        lay.addWidget(self.lbl_imza)
 
         self.ayarlari_uygula()
         if ana.ayar.get("widget_konum"):
@@ -2708,6 +2710,8 @@ class AnaPencere(QMainWindow):
         self.btn_sesi_durdur.clicked.connect(self.sesi_durdur)
         self.btn_sesi_durdur.hide()
         alt.addWidget(self.lbl_durum)
+        alt.addStretch()
+        alt.addWidget(etiket(f"☪  {APP_ADI}", 11, ALTIN, True))
         alt.addStretch()
         alt.addWidget(self.btn_sesi_durdur)
         alt.addWidget(QSizeGrip(self), 0, Qt.AlignBottom | Qt.AlignRight)

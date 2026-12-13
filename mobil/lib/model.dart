@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ceviri.dart';
 
-const surum = '1.1.1';
+const surum = '1.1.2';
 const uygulamaAdi = 'Arif ESER Ezan Vakti';
 const githubRepo = 'solo3220-png/arif-eser-ezan-vakti';
 const diyanet = 'https://ezanvakti.emushaf.net';
