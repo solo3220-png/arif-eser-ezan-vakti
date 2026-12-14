@@ -114,12 +114,13 @@ jobs:
         run: |
           set -o pipefail
           SURUM="${ETIKET#[vV]}"; [ -z "$SURUM" ] && SURUM="1.1.4"
+          APK_ARG="--release --split-per-abi --target-platform android-arm,android-arm64 --build-name $SURUM --build-number ${{ github.run_number }}"
           { flutter --version \
             && flutter create --platforms=android --org com.arifeser --project-name ezan_vakti . \
             && rm -rf test \
             && python3 ../araclar/android_yama.py \
             && flutter pub get \
-            && flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --build-name "$SURUM" --build-number ${{ github.run_number }} ; } 2>&1 | tee "$RUNNER_TEMP/derleme.log"
+            && { flutter build apk $APK_ARG || { echo "Tekrar deneniyor (1)..."; sleep 60; flutter build apk $APK_ARG; } || { echo "Tekrar deneniyor (2)..."; sleep 120; flutter build apk $APK_ARG; }; } ; } 2>&1 | tee "$RUNNER_TEMP/derleme.log"
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ../ArifESER_EzanVakti.apk
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ../ArifESER_EzanVakti_32bit.apk
           ls -la ../*.apk
