@@ -38,7 +38,7 @@ class EzanUygulamasi extends StatelessWidget {
         theme: tema(),
         builder: (context, child) => Directionality(
           textDirection: dil == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: ImzaliCerceve(child: child!),
+          child: child!,
         ),
         home: const AnaIskelet(),
       ),
@@ -127,27 +127,3 @@ class _AnaIskeletState extends State<AnaIskelet> with WidgetsBindingObserver {
   }
 }
 
-
-/// Her ekranın en altında küçük "Arif ESER Ezan Vakti" imza şeridi.
-class ImzaliCerceve extends StatelessWidget {
-  const ImzaliCerceve({super.key, required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    if (mq.viewInsets.bottom > 0) return child; // klavye açıkken gizle
-    return Material(
-      color: yesilKoyu,
-      child: Column(children: [
-        Expanded(child: MediaQuery.removePadding(context: context, removeBottom: true, child: child)),
-        Padding(
-          padding: EdgeInsets.only(top: 3, bottom: 3 + mq.padding.bottom),
-          child: const Text('☪  Arif ESER Ezan Vakti',
-              style: TextStyle(color: altin, fontSize: 10.5, letterSpacing: 0.6,
-                  fontWeight: FontWeight.w600, decoration: TextDecoration.none)),
-        ),
-      ]),
-    );
-  }
-}

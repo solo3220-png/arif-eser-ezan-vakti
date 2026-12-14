@@ -26,7 +26,7 @@ class DigerSayfasi extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.all(16),
-          child: Row(children: [HilalIkon(boyut: 40), SizedBox(width: 12), Baslik(uygulamaAdi, boyut: 20)]),
+          child: Row(children: [HilalIkon(boyut: 40), SizedBox(width: 12), Baslik(kisaAd, boyut: 20)]),
         ),
         satir(Icons.calendar_month, t('İmsakiye'), const ImsakiyeSayfasi()),
         satir(Icons.nights_stay, t('🌙 Dini Günler').replaceAll('🌙 ', ''), const DiniGunlerSayfasi()),

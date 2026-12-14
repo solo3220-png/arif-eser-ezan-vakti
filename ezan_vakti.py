@@ -60,7 +60,8 @@ except ImportError:
 #  Sabitler
 # ──────────────────────────────────────────────────────────────
 APP_ADI = "Arif ESER Ezan Vakti"
-SURUM = "1.1.2"
+KISA_AD = "Ezan Vakti"  # uygulama içinde görünen ad (tam ad sadece widget ve Hakkımızda'da)
+SURUM = "1.1.3"
 EPOSTA = ""   # ← İletişim e-posta adresini tırnakların arasına yaz (Hakkımızda'da görünür)
 GITHUB_REPO = "solo3220-png/arif-eser-ezan-vakti"   # güncellemeler bu deponun "Releases" bölümünden gelir
 
@@ -1185,7 +1186,7 @@ class BaslikCubugu(QWidget):
 
         ikon = QLabel()
         ikon.setPixmap(ikon_ciz(64).scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        baslik = QLabel(f"<b style='color:{ALTIN}'>{APP_ADI}</b>")
+        baslik = QLabel(f"<b style='color:{ALTIN}'>{KISA_AD}</b>")
         baslik.setStyleSheet("font-size:15px;")
         self.lbl_konum = QLabel("")
         self.lbl_konum.setStyleSheet(f"color:{ALTIN_ACIK}; font-size:13px; margin-left:10px;")
@@ -1488,7 +1489,7 @@ class AyarlarPenceresi(QDialog):
         self.ayar = ana.ayar
         self.ses = ana.ses
         ayar = self.ayar
-        self.setWindowTitle(f"{APP_ADI} — {t('Ayarlar')}")
+        self.setWindowTitle(f"{KISA_AD} — {t('Ayarlar')}")
         self.setWindowIcon(QIcon(ikon_ciz()))
         self.setMinimumWidth(680)
         self.hedef = {"ulke": str(ayar.get("ulke_id") or "2"),
@@ -1778,7 +1779,7 @@ class AyarlarPenceresi(QDialog):
         ulke, sehir, ilce = (self.cmb_ulke.currentData(), self.cmb_sehir.currentData(),
                              self.cmb_ilce.currentData())
         if not (ulke and sehir and ilce):
-            QMessageBox.warning(self, APP_ADI, t("Lütfen ülke, il ve ilçe seç (liste yüklenmesini bekle)."))
+            QMessageBox.warning(self, KISA_AD, t("Lütfen ülke, il ve ilçe seç (liste yüklenmesini bekle)."))
             return
         self.ayar.update({
             "ulke_id": ulke[0], "ulke_adi": ulke[1],
@@ -1822,7 +1823,7 @@ class GuncellemePenceresi(QDialog):
         self.sonuc = None
         self.cevap = None
         self.ag = QNetworkAccessManager(self)
-        self.setWindowTitle(f"{APP_ADI} — {t('Güncellemeler')}")
+        self.setWindowTitle(f"{KISA_AD} — {t('Güncellemeler')}")
         self.setWindowIcon(QIcon(ikon_ciz()))
         self.resize(620, 520)
         lay = QVBoxLayout(self)
@@ -1945,7 +1946,7 @@ class GuncellemePenceresi(QDialog):
             QTimer.singleShot(600, lambda: self.ana._guncellemeyi_kur(hedef))
         elif IS_MAC:
             subprocess.Popen(["open", hedef])
-            QMessageBox.information(self, APP_ADI, t("Açılan pencerede uygulamayı Uygulamalar (Applications) "
+            QMessageBox.information(self, KISA_AD, t("Açılan pencerede uygulamayı Uygulamalar (Applications) "
                                                     "klasörüne sürükle, ardından yeniden aç."))
             self.ana.cikis()
 
@@ -2305,7 +2306,7 @@ class ImsakiyeSayfasi(QWidget):
         <h2 style="color:#0E4D3A; text-align:center">{t('İmsakiye')} — {self.ana.konum_metni()}</h2>
         <table width="100%" cellspacing="0" cellpadding="5" border="1" style="border-collapse:collapse; border-color:#D4AF37; font-size:10pt">
         <tr style="background:#0E4D3A; color:#F5EFD9">{basliklar}</tr>{satir_html}</table>
-        <p style="font-size:8pt; color:#555">{t('Kaynak: Diyanet İşleri Başkanlığı')} • {APP_ADI} {SURUM}</p></body></html>"""
+        <p style="font-size:8pt; color:#555">{t('Kaynak: Diyanet İşleri Başkanlığı')} • {KISA_AD} {SURUM}</p></body></html>"""
 
     def _belge(self):
         d = QTextDocument()
@@ -2711,8 +2712,6 @@ class AnaPencere(QMainWindow):
         self.btn_sesi_durdur.hide()
         alt.addWidget(self.lbl_durum)
         alt.addStretch()
-        alt.addWidget(etiket(f"☪  {APP_ADI}", 11, ALTIN, True))
-        alt.addStretch()
         alt.addWidget(self.btn_sesi_durdur)
         alt.addWidget(QSizeGrip(self), 0, Qt.AlignBottom | Qt.AlignRight)
         dis.addLayout(alt)
@@ -2895,7 +2894,7 @@ class AnaPencere(QMainWindow):
         e.ignore()
         self.hide()
         if not self.ayar.get("tepsi_bilgisi_gosterildi"):
-            self.tepsi.showMessage(APP_ADI, t("Uygulama arka planda çalışmaya devam ediyor. Vakit bildirimleri "
+            self.tepsi.showMessage(KISA_AD, t("Uygulama arka planda çalışmaya devam ediyor. Vakit bildirimleri "
                                               "gelmeye devam edecek. Tamamen kapatmak için tepsi simgesine sağ "
                                               "tıkla → Çıkış."), QIcon(ikon_ciz()), 6000)
             self.ayar["tepsi_bilgisi_gosterildi"] = True
@@ -2945,7 +2944,7 @@ class AnaPencere(QMainWindow):
         if sonuc == QDialog.Accepted:
             if self.ayar.get("dil") != eski_dil:
                 dil_ayarla(self.ayar["dil"])
-                cevap = QMessageBox.question(self, APP_ADI, t("Dil değişikliği için uygulama yeniden başlatılsın mı?"))
+                cevap = QMessageBox.question(self, KISA_AD, t("Dil değişikliği için uygulama yeniden başlatılsın mı?"))
                 if cevap == QMessageBox.Yes:
                     self.yeniden_baslat()
                     return
@@ -2968,7 +2967,7 @@ class AnaPencere(QMainWindow):
         self.konum_yazisini_guncelle()
         self.veri_kontrol(zorla=True)
         self.koordinat_guncelle(zorla=True)
-        self.tepsi.showMessage(APP_ADI, t("Konumun {yer} olarak ayarlandı. Değiştirmek için ⚙ Ayarlar'a gir.")
+        self.tepsi.showMessage(KISA_AD, t("Konumun {yer} olarak ayarlandı. Değiştirmek için ⚙ Ayarlar'a gir.")
                                .format(yer=self.konum_metni()), QIcon(ikon_ciz()), 6000)
 
     def konum_metni(self):
@@ -3222,7 +3221,7 @@ class AnaPencere(QMainWindow):
                 toplam = (hedef[1] - bas[1]).total_seconds()
                 gecen = (simdi - bas[1]).total_seconds()
                 self.ilerleme.setValue(int(1000 * gecen / toplam) if toplam > 0 else 0)
-            self.tepsi.setToolTip(f"{APP_ADI} — {self.konum_metni()}\n{kisa}: "
+            self.tepsi.setToolTip(f"{KISA_AD} — {self.konum_metni()}\n{kisa}: "
                                   f"{sure_yaz(hedef[1] - simdi)} ({hedef[1].strftime('%H:%M')})")
         else:
             self.lbl_sonraki.setText(t("Vakit bilgisi bekleniyor…"))

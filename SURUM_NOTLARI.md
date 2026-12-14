@@ -1,8 +1,8 @@
-## Arif ESER Ezan Vakti v1.1.2 🕌
+## Arif ESER Ezan Vakti v1.1.3 🕌
 
-**Yenilikler**
-- 💻 Windows ve Mac'te ana pencerenin altında ve masaüstü widget'ında küçük **Arif ESER Ezan Vakti** imzası.
-- 📱 Android: uygulama adı **Arif ESER Ezan Vakti**, her ekranın altında ve ana ekran widget'ında imza.
+**Değişiklikler**
+- Uygulama içindeki "Arif ESER" imzaları kaldırıldı; uygulama içinde artık sadece **Ezan Vakti** yazıyor.
+- **Arif ESER Ezan Vakti** adı yalnızca widget'larda (Android ana ekran ve Windows/Mac masaüstü) ve **Hakkımızda** bölümünde görünüyor.
 
 ---
 

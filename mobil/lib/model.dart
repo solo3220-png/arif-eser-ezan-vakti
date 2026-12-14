@@ -13,8 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ceviri.dart';
 
-const surum = '1.1.2';
+const surum = '1.1.3';
 const uygulamaAdi = 'Arif ESER Ezan Vakti';
+const kisaAd = 'Ezan Vakti'; // uygulama içinde görünen ad
 const githubRepo = 'solo3220-png/arif-eser-ezan-vakti';
 const diyanet = 'https://ezanvakti.emushaf.net';
 const kuranApi = 'https://api.alquran.cloud/v1';
