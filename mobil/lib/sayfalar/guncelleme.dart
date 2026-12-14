@@ -30,6 +30,8 @@ class _GuncellemeSayfasiState extends State<GuncellemeSayfasi> {
   bool _yok = false;
   double? _ilerleme;
   String _durum = '';
+  String _mb = '';
+  bool _hata = false;
 
   bool get _yeni => _s != null && surumSayisi(_s!['surum']) > surumSayisi(surum);
 
@@ -66,19 +68,34 @@ class _GuncellemeSayfasiState extends State<GuncellemeSayfasi> {
     }
     setState(() {
       _ilerleme = 0;
+      _hata = false;
+      _mb = '';
       _durum = t('Güncelleme indiriliyor…');
     });
+    var son = DateTime.fromMillisecondsSinceEpoch(0);
     try {
-      final yol = await apkIndir('$url', (p) {
-        if (mounted) setState(() => _ilerleme = p);
-      });
+      final yol = await apkIndir('$url', (alinan, toplam) {
+        final simdi = DateTime.now();
+        if (!mounted || simdi.difference(son).inMilliseconds < 200) return;
+        son = simdi;
+        setState(() {
+          _ilerleme = toplam > 0 ? alinan / toplam : 0;
+          _mb = toplam > 0
+              ? '${(alinan / 1048576).toStringAsFixed(1)} / ${(toplam / 1048576).toStringAsFixed(1)} MB'
+              : '${(alinan / 1048576).toStringAsFixed(1)} MB';
+        });
+      }, boyut: (_s?['boyut'] as num?)?.toInt() ?? 0);
+      _mb = '';
       setState(() => _durum = t('Kurulum ekranı açılıyor…'));
       final r = await OpenFilex.open(yol, type: 'application/vnd.android.package-archive');
       if (r.type != ResultType.done) {
         setState(() => _durum = t("Kurulum açılamadı. Ayarlar'dan bu uygulamaya 'bilinmeyen uygulamaları yükleme' izni ver ve tekrar dene."));
       }
     } catch (e) {
-      setState(() => _durum = '${t('İndirme başarısız:')} $e');
+      setState(() {
+        _hata = true;
+        _durum = '${t('İndirme başarısız:')} ${'$e'.replaceFirst('Exception: ', '')}';
+      });
     }
     if (mounted) setState(() => _ilerleme = null);
   }
@@ -111,6 +128,7 @@ class _GuncellemeSayfasiState extends State<GuncellemeSayfasi> {
             LinearProgressIndicator(value: _ilerleme == 0 ? null : _ilerleme, color: altin, minHeight: 8),
             const SizedBox(height: 6),
           ],
+          if (_mb.isNotEmpty) Text(_mb, style: const TextStyle(color: krem, fontSize: 15)),
           if (_durum.isNotEmpty) Text(_durum, style: const TextStyle(color: altinAcik)),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -124,6 +142,12 @@ class _GuncellemeSayfasiState extends State<GuncellemeSayfasi> {
                 onPressed: _ilerleme != null ? null : _indir,
                 icon: const Icon(Icons.download),
                 label: Text(t('⬇ İndir ve kur').replaceAll('⬇ ', '')),
+              ),
+            if (_yeni && (_hata || _ilerleme != null))
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(Uri.parse('${s!['dosya'] ?? s!['sayfa']}'), mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.open_in_browser, color: altin),
+                label: Text(t('Tarayıcıyla indir')),
               ),
             if (_yeni)
               TextButton(

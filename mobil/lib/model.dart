@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ceviri.dart';
 
-const surum = '1.1.3';
+const surum = '1.1.4';
 const uygulamaAdi = 'Arif ESER Ezan Vakti';
 const kisaAd = 'Ezan Vakti'; // uygulama içinde görünen ad
 const githubRepo = 'solo3220-png/arif-eser-ezan-vakti';
@@ -570,7 +570,8 @@ Future<Map<String, dynamic>?> sonSurum() async {
   if (r.statusCode == 404) return null;
   if (r.statusCode != 200) throw Exception('HTTP ${r.statusCode}');
   final d = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
-  final apk = (d['assets'] as List? ?? []).cast<Map>().where((a) => '${a['name']}'.toLowerCase().endsWith('.apk'));
+  final apk = (d['assets'] as List? ?? []).cast<Map>().where((a) => '${a['name']}'.toLowerCase().endsWith('.apk')).toList()
+    ..sort((a, b) => ('${a['name']}'.contains('32') ? 1 : 0) - ('${b['name']}'.contains('32') ? 1 : 0));
   return {
     'surum': d['tag_name'] ?? '',
     'notlar': d['body'] ?? '',
@@ -580,21 +581,55 @@ Future<Map<String, dynamic>?> sonSurum() async {
   };
 }
 
-/// APK'yı indirir; ilerleme 0..1
-Future<String> apkIndir(String url, void Function(double) ilerleme) async {
-  final res = await _istemci.send(http.Request('GET', Uri.parse(url))..headers.addAll(_basliklar));
-  if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
+/// APK'yı indirir; ilerleme(alınan bayt, toplam bayt).
+/// Bağlantı koparsa kaldığı yerden devam eder (en fazla 8 deneme).
+Future<String> apkIndir(String url, void Function(int alinan, int toplam) ilerleme, {int boyut = 0}) async {
   final hedef = File('${(await getTemporaryDirectory()).path}/ArifESER_EzanVakti.apk');
-  final yaz = hedef.openWrite();
-  final toplam = res.contentLength ?? 0;
+  if (await hedef.exists()) await hedef.delete();
   var alinan = 0;
-  await for (final parca in res.stream) {
-    yaz.add(parca);
-    alinan += parca.length;
-    if (toplam > 0) ilerleme(alinan / toplam);
+  var toplam = boyut;
+  Object? sonHata;
+  for (var deneme = 0; deneme < 8; deneme++) {
+    if (deneme > 0) await Future.delayed(Duration(seconds: 2 * deneme));
+    final istemci = http.Client();
+    IOSink? yaz;
+    try {
+      final istek = http.Request('GET', Uri.parse(url))..headers.addAll(_basliklar);
+      if (alinan > 0) istek.headers['Range'] = 'bytes=$alinan-';
+      final res = await istemci.send(istek).timeout(const Duration(seconds: 30));
+      if (res.statusCode == 200) {
+        alinan = 0; // sunucu baştan gönderiyor
+        if ((res.contentLength ?? 0) > 0) toplam = res.contentLength!;
+        yaz = hedef.openWrite();
+      } else if (res.statusCode == 206) {
+        yaz = hedef.openWrite(mode: FileMode.append);
+      } else if (res.statusCode == 416 && toplam > 0 && alinan >= toplam) {
+        return hedef.path;
+      } else {
+        throw Exception('HTTP ${res.statusCode}');
+      }
+      ilerleme(alinan, toplam);
+      await for (final parca in res.stream.timeout(const Duration(seconds: 30))) {
+        yaz.add(parca);
+        alinan += parca.length;
+        ilerleme(alinan, toplam);
+      }
+      await yaz.close();
+      yaz = null;
+      if (toplam <= 0 || alinan >= toplam) return hedef.path;
+      sonHata = Exception('Eksik indirildi');
+    } catch (e) {
+      sonHata = e;
+    } finally {
+      try {
+        await yaz?.close();
+      } catch (_) {}
+      istemci.close();
+    }
   }
-  await yaz.close();
-  return hedef.path;
+  throw Exception(sonHata is http.ClientException || sonHata is TimeoutException || sonHata is SocketException
+      ? 'Bağlantı koptu'
+      : '$sonHata');
 }
 
 bool get hataAyikla => kDebugMode;

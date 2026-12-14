@@ -185,6 +185,7 @@ Yeni sürüm var: {yeni} (sende v{eski}) ¦ New version available: {yeni} (you h
 🕌 Cuma namazına {dk} dakika kaldı ¦ 🕌 {dk} minutes left until Friday prayer ¦ 🕌 Noch {dk} Minuten bis zum Freitagsgebet ¦ 🕌 До пятничного намаза осталось {dk} мин ¦ 🕌 بقيت {dk} دقيقة على صلاة الجمعة
 Cuma vakti: {saat} — Hayırlı Cumalar ¦ Friday prayer: {saat} — Blessed Friday ¦ Freitagsgebet: {saat} — gesegneten Freitag ¦ Пятничный намаз: {saat} — благословенной пятницы ¦ صلاة الجمعة: {saat} — جمعة مباركة
 İndirme başarısız: ¦ Download failed: ¦ Download fehlgeschlagen: ¦ Ошибка загрузки: ¦ فشل التنزيل:
+Tarayıcıyla indir ¦ Download in browser ¦ Im Browser herunterladen ¦ Скачать в браузере ¦ التنزيل عبر المتصفح
 İmsak ¦ Fajr ¦ Fadschr ¦ Фаджр ¦ الفجر
 Güneş ¦ Sunrise ¦ Sonnenaufgang ¦ Восход ¦ الشروق
 Öğle ¦ Dhuhr ¦ Dhuhr ¦ Зухр ¦ الظهر

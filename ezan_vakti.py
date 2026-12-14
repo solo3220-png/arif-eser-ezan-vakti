@@ -61,7 +61,7 @@ except ImportError:
 # ──────────────────────────────────────────────────────────────
 APP_ADI = "Arif ESER Ezan Vakti"
 KISA_AD = "Ezan Vakti"  # uygulama içinde görünen ad (tam ad sadece widget ve Hakkımızda'da)
-SURUM = "1.1.3"
+SURUM = "1.1.4"
 EPOSTA = ""   # ← İletişim e-posta adresini tırnakların arasına yaz (Hakkımızda'da görünür)
 GITHUB_REPO = "solo3220-png/arif-eser-ezan-vakti"   # güncellemeler bu deponun "Releases" bölümünden gelir
 

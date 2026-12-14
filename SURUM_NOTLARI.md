@@ -1,8 +1,8 @@
-## Arif ESER Ezan Vakti v1.1.3 🕌
+## Arif ESER Ezan Vakti v1.1.4 🕌
 
-**Değişiklikler**
-- Uygulama içindeki "Arif ESER" imzaları kaldırıldı; uygulama içinde artık sadece **Ezan Vakti** yazıyor.
-- **Arif ESER Ezan Vakti** adı yalnızca widget'larda (Android ana ekran ve Windows/Mac masaüstü) ve **Hakkımızda** bölümünde görünüyor.
+**Düzeltmeler**
+- 📱 Android'de uygulama içinden güncelleme indirilirken bağlantı koparsa indirme artık kaldığı yerden devam ediyor; indirilen MB miktarı gösteriliyor ve gerekirse **Tarayıcıyla indir** seçeneği çıkıyor.
+- 📦 Android APK'sı çok daha küçük (telefonlara uygun 64 bit sürüm). Çok eski 32 bit telefonlar için **ArifESER_EzanVakti_32bit.apk** da ekli.
 
 ---
 
