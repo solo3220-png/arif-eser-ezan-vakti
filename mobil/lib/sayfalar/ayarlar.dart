@@ -181,6 +181,14 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
               _degisti();
             },
           ),
+          SwitchListTile(
+            title: Text(t('Yeni sürüm çıkınca bildir (uygulama kapalıyken de)'), style: const TextStyle(color: krem)),
+            value: a['guncelleme_bildirim'] != false,
+            onChanged: (v) {
+              a['guncelleme_bildirim'] = v;
+              _degisti(bildirimler: false);
+            },
+          ),
           ListTile(
             title: Text(t('Bildirim sesi'), style: const TextStyle(color: krem)),
             trailing: DropdownButton<String>(

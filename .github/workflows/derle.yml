@@ -113,7 +113,7 @@ jobs:
         working-directory: mobil
         run: |
           set -o pipefail
-          SURUM="${ETIKET#[vV]}"; [ -z "$SURUM" ] && SURUM="1.1.4"
+          SURUM="${ETIKET#[vV]}"; [ -z "$SURUM" ] && SURUM="1.2.0"
           APK_ARG="--release --split-per-abi --target-platform android-arm,android-arm64 --build-name $SURUM --build-number ${{ github.run_number }}"
           { flutter --version \
             && flutter create --platforms=android --org com.arifeser --project-name ezan_vakti . \

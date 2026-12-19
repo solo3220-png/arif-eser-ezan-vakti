@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'arka_plan.dart';
 import 'bildirim.dart';
 import 'ceviri.dart';
 import 'model.dart';
@@ -22,7 +24,22 @@ Future<void> main() async {
   await durum.baslat();
   await bildirimBaslat();
   durum.vakitlerDegisti = () => herSeyiYenile();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    systemNavigationBarColor: yesilKoyu,
+    systemNavigationBarIconBrightness: Brightness.light,
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+  ));
   runApp(const EzanUygulamasi());
+  arkaPlanKur();
+}
+
+final gezgin = GlobalKey<NavigatorState>();
+
+void guncellemeSayfasiniAc() {
+  final c = gezgin.currentContext;
+  if (c == null) return;
+  Navigator.push(c, MaterialPageRoute(builder: (_) => const GuncellemeSayfasi()));
 }
 
 class EzanUygulamasi extends StatelessWidget {
@@ -36,9 +53,14 @@ class EzanUygulamasi extends StatelessWidget {
         title: uygulamaAdi,
         debugShowCheckedModeBanner: false,
         theme: tema(),
+        navigatorKey: gezgin,
+        // Android'in alttaki geri/ana ekran tuşları içeriğin üstüne binmesin
         builder: (context, child) => Directionality(
           textDirection: dil == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: child!,
+          child: ColoredBox(
+            color: yesilKoyu,
+            child: SafeArea(top: false, child: child!),
+          ),
         ),
         home: const AnaIskelet(),
       ),
@@ -59,6 +81,7 @@ class _AnaIskeletState extends State<AnaIskelet> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    guncellemeBildirimiDokunuldu = guncellemeSayfasiniAc;
     WidgetsBinding.instance.addPostFrameCallback((_) => _ilkAcilis());
   }
 
@@ -77,6 +100,10 @@ class _AnaIskeletState extends State<AnaIskelet> with WidgetsBindingObserver {
   }
 
   Future<void> _ilkAcilis() async {
+    final guncellemedenGeldi = await guncellemeBildirimiyleAcildi();
+    if (guncellemedenGeldi && mounted) {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => const GuncellemeSayfasi()));
+    }
     await izinleriIste();
     if (!durum.konumVar) {
       try {
@@ -96,9 +123,11 @@ class _AnaIskeletState extends State<AnaIskelet> with WidgetsBindingObserver {
       await durum.vakitleriGetir();
       await herSeyiYenile();
     }
-    Timer(const Duration(seconds: 4), () {
-      if (mounted) sessizGuncellemeDenetle(context);
-    });
+    if (!guncellemedenGeldi) {
+      Timer(const Duration(seconds: 4), () {
+        if (mounted) sessizGuncellemeDenetle(context);
+      });
+    }
   }
 
   @override

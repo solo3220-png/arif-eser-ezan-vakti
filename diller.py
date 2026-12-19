@@ -226,6 +226,18 @@ Allah'tan bağışlanma dilerim ¦ I seek Allah's forgiveness ¦ Ich bitte Allah
 Allah'ım, Muhammed'e salât eyle ¦ O Allah, send blessings upon Muhammad ¦ O Allah, segne Muhammad ¦ О Аллах, благослови Мухаммада ¦ اللهم صلّ على محمد
 Güç ve kuvvet ancak Allah'ındır ¦ There is no power nor strength except with Allah ¦ Es gibt keine Macht und Kraft außer bei Allah ¦ Нет мощи и силы ни у кого, кроме Аллаха ¦ لا حول ولا قوة إلا بالله
 Allah'ı hamd ile tesbih ederim ¦ Glory and praise be to Allah ¦ Gepriesen sei Allah und Lob sei Ihm ¦ Пречист Аллах и хвала Ему ¦ سبحان الله وبحمده
+Yüce Allah'ı her türlü eksiklikten tenzih ederim ¦ Glory be to Allah, the Almighty ¦ Gepriesen sei Allah, der Allmächtige ¦ Пречист Аллах Великий ¦ سبحان الله العظيم
+Allah bize yeter, O ne güzel vekildir ¦ Allah is sufficient for us, and He is the best Disposer of affairs ¦ Allah genügt uns, und welch vorzüglicher Sachwalter ist Er ¦ Нам достаточно Аллаха, и как прекрасен этот Покровитель ¦ حسبنا الله ونعم الوكيل
+Senden başka ilah yoktur, Seni tenzih ederim; ben gerçekten zalimlerden oldum ¦ There is no god but You, glory be to You; indeed I have been among the wrongdoers ¦ Es gibt keinen Gott außer Dir, gepriesen seist Du; ich gehörte wahrlich zu den Ungerechten ¦ Нет божества, кроме Тебя, пречист Ты; поистине, я был одним из беззаконников ¦ لا إله إلا أنت سبحانك إني كنت من الظالمين
+Yûnus duası ¦ Prayer of Yunus (Jonah) ¦ Bittgebet des Yunus (Jona) ¦ Молитва Юнуса ¦ دعاء يونس
+Okunuş ¦ Transliteration ¦ Umschrift ¦ Транслитерация ¦ النطق اللاتيني
+Türkçe okunuş ¦ Transliteration ¦ Umschrift ¦ Транслитерация ¦ النطق اللاتيني
+Okunuş yüklenemedi. ¦ Transliteration could not be loaded. ¦ Umschrift konnte nicht geladen werden. ¦ Не удалось загрузить транслитерацию. ¦ تعذّر تحميل النطق اللاتيني.
+Güncelleme bildirimleri ¦ Update notifications ¦ Update-Benachrichtigungen ¦ Уведомления об обновлениях ¦ تنبيهات التحديث
+Yeni sürüm çıkınca haber verir ¦ Notifies you when a new version is released ¦ Benachrichtigt, wenn eine neue Version erscheint ¦ Сообщает о выходе новой версии ¦ ينبّهك عند صدور إصدار جديد
+🔄 Yeni sürüm var: {surum} ¦ 🔄 New version available: {surum} ¦ 🔄 Neue Version verfügbar: {surum} ¦ 🔄 Доступна новая версия: {surum} ¦ 🔄 يتوفر إصدار جديد: {surum}
+Güncellemek için dokun. ¦ Tap to update. ¦ Zum Aktualisieren tippen. ¦ Нажмите, чтобы обновить. ¦ اضغط للتحديث.
+Yeni sürüm çıkınca bildir (uygulama kapalıyken de) ¦ Notify me about new versions (even when the app is closed) ¦ Über neue Versionen informieren (auch bei geschlossener App) ¦ Сообщать о новых версиях (даже когда приложение закрыто) ¦ التنبيه بالإصدارات الجديدة (حتى عند إغلاق التطبيق)
 Uygulama tamamen kapalıyken de vakit bildirimi gelsin ¦ Notify prayer times even when the app is fully closed ¦ Gebetszeiten auch bei komplett geschlossener App melden ¦ Уведомлять о намазах, даже когда приложение закрыто ¦ التنبيه بالمواقيت حتى عند إغلاق التطبيق كلياً
 🔄 Güncellemeler… ¦ 🔄 Updates… ¦ 🔄 Updates… ¦ 🔄 Обновления… ¦ 🔄 التحديثات…
 ↻ Denetle ¦ ↻ Check ¦ ↻ Prüfen ¦ ↻ Проверить ¦ ↻ تحقّق

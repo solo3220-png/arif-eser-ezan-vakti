@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ceviri.dart';
 
-const surum = '1.1.4';
+const surum = '1.2.0';
 const uygulamaAdi = 'Arif ESER Ezan Vakti';
 const kisaAd = 'Ezan Vakti'; // uygulama içinde görünen ad
 const githubRepo = 'solo3220-png/arif-eser-ezan-vakti';
@@ -288,7 +288,8 @@ class Durum extends ChangeNotifier {
         'dini': true,
         'ses_turu': 'varsayilan',
         'zikir': <String, dynamic>{}, 'zikir_secili': 0, 'zikir_hedef': 33,
-        'kuran_son': {'sure': 1, 'ayet': 1}, 'kuran_yazi': 28, 'kuran_meal': true,
+        'kuran_son': {'sure': 1, 'ayet': 1}, 'kuran_yazi': 28, 'kuran_meal': true, 'kuran_okunus': true,
+        'guncelleme_bildirim': true,
         'atlanan_surum': '',
         'gunun_ayeti': null,
       };
@@ -550,6 +551,26 @@ Future<Map<String, dynamic>> sureGetir(int no, String? edisyon) async {
     };
   });
   return Map<String, dynamic>.from(v as Map);
+}
+
+/// Surenin ayet ayet Latin harfli okunuşu. Türkçede Türkçe çeviriyazı, olmazsa İngilizce harf çevirisi.
+/// İlk açılışta indirilir, sonra telefondan okunur.
+Future<List<String>> okunusGetir(int no) async {
+  final edisyonlar = dil == 'tr' ? ['tr.transliteration', 'en.transliteration'] : ['en.transliteration'];
+  Object? hata;
+  for (final e in edisyonlar) {
+    try {
+      final v = await onbellekli('okunus_${no}_$e.json', () async {
+        final d = (await apiJson('$kuranApi/surah/$no/$e'))['data'];
+        return [for (final a in d['ayahs'] as List) '${a['text']}'.replaceAll(RegExp(r'<[^>]*>'), '').trim()];
+      });
+      final l = List<String>.from(v as List);
+      if (l.isNotEmpty) return l;
+    } catch (x) {
+      hata = x;
+    }
+  }
+  throw hata ?? Exception('Okunuş bulunamadı');
 }
 
 String sureAdi(int no, [Map? bilgi]) {

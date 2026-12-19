@@ -13,12 +13,20 @@ import 'model.dart';
 
 final bildirimler = FlutterLocalNotificationsPlugin();
 
+/// Güncelleme bildirimine dokunulunca çağrılır (uygulama açıkken).
+void Function()? guncellemeBildirimiDokunuldu;
+
 AndroidFlutterLocalNotificationsPlugin? get _android =>
     bildirimler.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
 Future<void> bildirimBaslat() async {
   tzveri.initializeTimeZones();
-  await bildirimler.initialize(const InitializationSettings(android: AndroidInitializationSettings('ic_bildirim')));
+  await bildirimler.initialize(
+    const InitializationSettings(android: AndroidInitializationSettings('ic_bildirim')),
+    onDidReceiveNotificationResponse: (r) {
+      if (r.payload == 'guncelleme') guncellemeBildirimiDokunuldu?.call();
+    },
+  );
   await kanallariKur();
 }
 
@@ -34,6 +42,36 @@ Future<void> kanallariKur() async {
       audioAttributesUsage: AudioAttributesUsage.alarm));
   await a.createNotificationChannel(AndroidNotificationChannel('hatirlatma', t('Hatırlatmalar'),
       description: t('Vakitten önce, Cuma ve mübarek gün hatırlatmaları'), importance: Importance.high));
+  await a.createNotificationChannel(AndroidNotificationChannel('guncelleme', t('Güncelleme bildirimleri'),
+      description: t('Yeni sürüm çıkınca haber verir'), importance: Importance.defaultImportance));
+}
+
+/// Uygulama güncelleme bildirimiyle mi açıldı?
+Future<bool> guncellemeBildirimiyleAcildi() async {
+  try {
+    final d = await bildirimler.getNotificationAppLaunchDetails();
+    return d?.didNotificationLaunchApp == true && d?.notificationResponse?.payload == 'guncelleme';
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<void> guncellemeBildirimiGoster(String yeniSurum) async {
+  final metin = t('Güncellemek için dokun.');
+  await bildirimler.show(
+    4242,
+    f(t('🔄 Yeni sürüm var: {surum}'), {'surum': yeniSurum}),
+    metin,
+    NotificationDetails(
+      android: AndroidNotificationDetails('guncelleme', t('Güncelleme bildirimleri'),
+          importance: Importance.defaultImportance,
+          color: const Color(0xFFD4AF37),
+          icon: 'ic_bildirim',
+          autoCancel: true,
+          styleInformation: BigTextStyleInformation(metin)),
+    ),
+    payload: 'guncelleme',
+  );
 }
 
 /// Bildirim ve kesin zamanlı alarm izinlerini ister.

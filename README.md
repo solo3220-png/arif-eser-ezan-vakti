@@ -14,11 +14,11 @@ Vakitler **Diyanet İşleri Başkanlığı** verisinden alınır. Uygulamada Kur
 | 🕌 **Namaz vakitleri** | Diyanet verisiyle bütün ülke, il ve ilçeler. Konum ilk açılışta otomatik bulunur. Geri sayım, miladi ve hicri tarih gösterilir, internetsiz de çalışır. |
 | 🔔 **Bildirim ve ezan** | Vakit girince Windows bildirimi gelir. Her vakte ayrı ezan sesi seçilebilir. Vakitten önce ve Cuma namazından önce hatırlatma yapılır. |
 | 🌙 **Ramazan modu** | Ramazan'da sayaç iftara ve sahura kalan süreyi gösterir. Ramazan'a kalan gün sayısı da görünür. |
-| 📖 **Kur'an-ı Kerim** | 114 sure, Arapça metin ve Diyanet meali. Sure baştan ya da istenen ayetten dinlenebilir. Kaldığın yerden devam edebilirsin. |
+| 📖 **Kur'an-ı Kerim** | 114 sure, Arapça metin, Türkçe okunuş (Android) ve Diyanet meali. Sure baştan ya da istenen ayetten dinlenebilir. Kaldığın yerden devam edebilirsin. |
 | 📅 **İmsakiye** | 30 günlük tablo. PDF olarak kaydedilebilir ya da yazdırılabilir. |
 | 🕋 **Kıble** | Pusula, kıble açısı, Kâbe'ye uzaklık ve günün kıble saati. |
 | 🌙 **Dini günler** | Diyanet takvimine göre kandiller ve bayramlar. Bir gün önce ve o gün bildirim gelir. |
-| 📿 **Zikirmatik** | 8 zikir, hedef seçimi, klavyeyle sayma. |
+| 📿 **Zikirmatik** | 11 zikir, Türkçe okunuşları, hedef seçimi, klavyeyle sayma. |
 | ✦ **Esmaül Hüsna** | 99 isim, Arapça yazılışları ve anlamları. Her gün bir isim öne çıkar. |
 | ▣ **Masaüstü widget'ı** | Sürüklenebilir. Küçük mod, saydamlık ve her zaman üstte seçenekleri var. |
 | 🌐 **5 dil** | Türkçe, English, Deutsch, Русский, العربية |

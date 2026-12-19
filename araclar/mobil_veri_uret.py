@@ -57,7 +57,7 @@ def main():
         "ayet_sayilari": sabit("AYET_SAYILARI"),
         "esma": [list(x) for x in sabit("ESMAUL_HUSNA")],
         "esma_en": diller.ESMA_EN,
-        "zikirler": [list(x) for x in sabit("ZIKIRLER")],
+        "zikirler": [list(x) + [sabit("ZIKIR_OKUNUS").get(x[0], x[0])] for x in sabit("ZIKIRLER")],
         "dini_gunler": [list(x) for x in sabit("DINI_GUNLER")],
         "hicri_aylar": {"tr": sabit("HICRI_AYLAR_TR"), **diller.HICRI_AYLAR},
         "aylar": AYLAR,

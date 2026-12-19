@@ -1,3 +1,16 @@
+## Arif ESER Ezan Vakti v1.2.0 🕌
+
+**Yenilikler**
+- 📖 **Kur'an'da Türkçe okunuş:** her ayetin altında Latin harfleriyle okunuşu var. Sure ekranında sağ üstteki menüden **Okunuş** ile açılıp kapatılabilir.
+- 📿 **Zikirmatik'te Türkçe okunuş:** Arapçanın altında zikrin okunuşu yazıyor. 3 yeni zikir eklendi: Sübhânallâhi'l-azîm, Hasbünallâh ve Yûnus duası.
+- 🔔 **Uygulama kapalıyken güncelleme bildirimi:** yeni sürüm çıkınca telefon bildirim gösteriyor, dokununca güncelleme ekranı açılıyor. Ayarlar'dan kapatılabilir.
+- 🕌 Uygulama kapalıyken vakit listesi bitmek üzereyse arka planda kendiliğinden yenileniyor.
+
+**Düzeltmeler**
+- 📱 Android'de alttaki geri / ana ekran tuşları artık sayfaların üstüne binmiyor (Kur'an, Ayarlar, Güncellemeler ve diğer sayfalar).
+
+---
+
 ## Arif ESER Ezan Vakti v1.1.4 🕌
 
 **Düzeltmeler**

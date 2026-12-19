@@ -94,6 +94,8 @@ class _SureSayfasiState extends State<SureSayfasi> {
   Map<String, dynamic>? _sure;
   String _hata = '';
   int _calan = -1;
+  List<String>? _okunus;
+  bool _okunusHata = false;
   final _kaydirma = ItemScrollController();
 
   @override
@@ -126,6 +128,7 @@ class _SureSayfasiState extends State<SureSayfasi> {
       final s = await sureGetir(widget.no, mealEdisyon[dil]);
       if (!mounted) return;
       setState(() => _sure = s);
+      if (durum.ayar['kuran_okunus'] != false) _okunusYukle();
       if (widget.kaydirAyet != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (_kaydirma.isAttached) _kaydirma.jumpTo(index: widget.kaydirAyet! + 1);
@@ -133,6 +136,16 @@ class _SureSayfasiState extends State<SureSayfasi> {
       }
     } catch (e) {
       if (mounted) setState(() => _hata = t('⚠ Sure yüklenemedi. İnternet bağlantını kontrol et.'));
+    }
+  }
+
+  Future<void> _okunusYukle() async {
+    if (_okunus != null || dil == 'ar') return;
+    try {
+      final l = await okunusGetir(widget.no);
+      if (mounted) setState(() => _okunus = l);
+    } catch (_) {
+      if (mounted) setState(() => _okunusHata = true);
     }
   }
 
@@ -145,6 +158,7 @@ class _SureSayfasiState extends State<SureSayfasi> {
   Widget build(BuildContext context) {
     final yazi = (durum.ayar['kuran_yazi'] as num).toDouble();
     final meal = durum.ayar['kuran_meal'] == true && dil != 'ar';
+    final okunus = durum.ayar['kuran_okunus'] != false && dil != 'ar';
     final s = _sure;
     final baslik = s == null ? sureAdi(widget.no, widget.bilgi) : sureAdi(widget.no, {'name': s['ad_ar'], 'englishName': s['ad_en']});
     return Scaffold(
@@ -162,12 +176,20 @@ class _SureSayfasiState extends State<SureSayfasi> {
               if (v == 'buyut') durum.ayar['kuran_yazi'] = (yazi + 2).clamp(18, 56);
               if (v == 'kucult') durum.ayar['kuran_yazi'] = (yazi - 2).clamp(18, 56);
               if (v == 'meal') durum.ayar['kuran_meal'] = !(durum.ayar['kuran_meal'] == true);
+              if (v == 'okunus') {
+                durum.ayar['kuran_okunus'] = !okunus;
+                if (!okunus) {
+                  _okunusHata = false;
+                  _okunusYukle();
+                }
+              }
               durum.kaydet();
               setState(() {});
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'buyut', child: Text('A+')),
               const PopupMenuItem(value: 'kucult', child: Text('A−')),
+              if (dil != 'ar') CheckedPopupMenuItem(value: 'okunus', checked: okunus, child: Text(t('Okunuş'))),
               if (dil != 'ar') CheckedPopupMenuItem(value: 'meal', checked: meal, child: Text(t('Meal'))),
             ],
           ),
@@ -193,6 +215,8 @@ class _SureSayfasiState extends State<SureSayfasi> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: Text(besmele, textDirection: TextDirection.rtl, style: TextStyle(color: altin, fontSize: yazi)),
                         ),
+                      if (okunus && _okunusHata)
+                        Text(t('Okunuş yüklenemedi.'), style: const TextStyle(color: altinAcik, fontSize: 11)),
                       Text(t('Bir ayete dokunursan oradan itibaren dinlersin. Açtığın sureler telefona kaydedilir, sonra internetsiz de okunur.'),
                           textAlign: TextAlign.center, style: const TextStyle(color: altinAcik, fontSize: 11)),
                       const SizedBox(height: 8),
@@ -212,6 +236,12 @@ class _SureSayfasiState extends State<SureSayfasi> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Text('$arapca ﴿${arapRakam('${a['no']}')}﴾', textAlign: TextAlign.right, textDirection: TextDirection.rtl,
                             style: TextStyle(color: altinAcik, fontSize: yazi, height: 1.9)),
+                        if (okunus && _okunus != null && i - 1 < _okunus!.length && _okunus![i - 1].isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(_okunus![i - 1],
+                              style: TextStyle(color: altin, fontStyle: FontStyle.italic,
+                                  fontSize: (yazi * 0.55).clamp(14, 26).toDouble(), height: 1.4)),
+                        ],
                         if (meal && '${a['meal']}'.isNotEmpty) ...[
                           const SizedBox(height: 6),
                           Text.rich(TextSpan(children: [

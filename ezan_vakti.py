@@ -322,7 +322,26 @@ ZIKIRLER = [
     ("Lâ havle velâ kuvvete illâ billâh", "لَا حَوْلَ وَلَا قُوَّةَ اِلَّا بِاللّٰهِ",
      "Güç ve kuvvet ancak Allah'ındır"),
     ("Sübhânallâhi ve bihamdihî", "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ", "Allah'ı hamd ile tesbih ederim"),
+    ("Sübhânallâhi'l-azîm", "سُبْحَانَ اللّٰهِ الْعَظِيمِ", "Yüce Allah'ı her türlü eksiklikten tenzih ederim"),
+    ("Hasbünallâh", "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ", "Allah bize yeter, O ne güzel vekildir"),
+    ("Yûnus duası", "لَا اِلٰهَ اِلَّا اَنْتَ سُبْحَانَكَ اِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+     "Senden başka ilah yoktur, Seni tenzih ederim; ben gerçekten zalimlerden oldum"),
 ]
+
+# Zikirlerin Türkçe okunuşu (mobilde Arapçanın altında gösterilir)
+ZIKIR_OKUNUS = {
+    "Sübhânallah": "Sübhânallâh",
+    "Elhamdülillâh": "Elhamdülillâh",
+    "Allâhu Ekber": "Allâhu ekber",
+    "Lâ ilâhe illallâh": "Lâ ilâhe illallâh",
+    "Estağfirullâh": "Estağfirullâh",
+    "Salavât": "Allâhümme salli alâ Muhammed",
+    "Lâ havle velâ kuvvete illâ billâh": "Lâ havle ve lâ kuvvete illâ billâh",
+    "Sübhânallâhi ve bihamdihî": "Sübhânallâhi ve bihamdihî",
+    "Sübhânallâhi'l-azîm": "Sübhânallâhi'l-azîm",
+    "Hasbünallâh": "Hasbünallâhu ve ni'me'l-vekîl",
+    "Yûnus duası": "Lâ ilâhe illâ ente sübhâneke innî küntü mine'z-zâlimîn",
+}
 
 VARSAYILAN_AYAR = {
     "dil": "",

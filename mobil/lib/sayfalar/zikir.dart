@@ -87,6 +87,12 @@ class _ZikirSayfasiState extends State<ZikirSayfasi> {
         const SizedBox(height: 16),
         Text('${z[1]}', textAlign: TextAlign.center, textDirection: TextDirection.rtl,
             style: const TextStyle(color: altin, fontSize: 30)),
+        if (z.length > 3 && dil != 'ar') ...[
+          const SizedBox(height: 4),
+          Text('${z[3]}', textAlign: TextAlign.center,
+              style: const TextStyle(color: krem, fontSize: 18, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600)),
+        ],
+        const SizedBox(height: 2),
         Text(t('${z[2]}'), textAlign: TextAlign.center, style: const TextStyle(color: altinAcik, fontSize: 15)),
         const SizedBox(height: 20),
         Center(
