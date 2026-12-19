@@ -553,10 +553,10 @@ Future<Map<String, dynamic>> sureGetir(int no, String? edisyon) async {
   return Map<String, dynamic>.from(v as Map);
 }
 
-/// Surenin ayet ayet Latin harfli okunuşu. Türkçede Türkçe çeviriyazı, olmazsa İngilizce harf çevirisi.
+/// Surenin ayet ayet okunuşu (Türkçe/Rusça çeviriyazı, diğer dillerde ve olmazsa İngilizce harf çevirisi).
 /// İlk açılışta indirilir, sonra telefondan okunur.
 Future<List<String>> okunusGetir(int no) async {
-  final edisyonlar = dil == 'tr' ? ['tr.transliteration', 'en.transliteration'] : ['en.transliteration'];
+  final edisyonlar = [if (dil == 'tr' || dil == 'ru') '$dil.transliteration', 'en.transliteration'];
   Object? hata;
   for (final e in edisyonlar) {
     try {
