@@ -1,3 +1,17 @@
+## Arif ESER Ezan Vakti v1.3.0 🕌
+
+**Yenilikler**
+- 🌤️ **Hava durumu:** Ana ekran ve masaüstü widget'ının en üstünde konumdaki anlık sıcaklık ve hava durumu görünüyor.
+- 🕐 **Widget düzeni:** Üstte hava durumu, ortada normal saat, altında vakte kalan süre; saat ve geri sayım aynı boyutta.
+- 📐 **Boyut:** Widget'lar yeniden boyutlanabiliyor. Android'de küçük boyutta vakit satırı gizlenir. Masaüstünde sağ tık → Boyut: Küçük / Normal / Büyük.
+- 📿 **Zikirmatik widget'ı:** Telefonda ve masaüstünde ayrı bir zikirmatik widget'ı var. Dokunarak sayar, ↺ ile sıfırlanır.
+- 🖥️ **Tam ekran:** Masaüstünde tam ekran artık büyütülmüş pencere olarak açılıyor; görev çubuğu ve Görev Yöneticisi erişilebilir kalıyor.
+
+**Düzeltmeler**
+- 🔢 Masaüstü uygulamasının sürüm numarası güncellendi; yeni sürüm kendini doğru tanıyor ve tekrar tekrar "yeni sürüm var" demiyor.
+
+---
+
 ## Arif ESER Ezan Vakti v1.2.0 🕌
 
 **Yenilikler**

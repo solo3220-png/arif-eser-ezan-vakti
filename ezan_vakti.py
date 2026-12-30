@@ -61,7 +61,7 @@ except ImportError:
 # ──────────────────────────────────────────────────────────────
 APP_ADI = "Arif ESER Ezan Vakti"
 KISA_AD = "Ezan Vakti"  # uygulama içinde görünen ad (tam ad sadece widget ve Hakkımızda'da)
-SURUM = "1.1.4"
+SURUM = "1.3.0"
 EPOSTA = ""   # ← İletişim e-posta adresini tırnakların arasına yaz (Hakkımızda'da görünür)
 GITHUB_REPO = "solo3220-png/arif-eser-ezan-vakti"   # güncellemeler bu deponun "Releases" bölümünden gelir
 
@@ -362,6 +362,10 @@ VARSAYILAN_AYAR = {
     "widget_acik": True,
     "widget_ustte": True,
     "widget_kucuk": False,
+    "widget_boyut": "normal",
+    "zikir_widget_acik": False,
+    "zikir_sayi": 0,
+    "zikir_konum": None,
     "widget_saydamlik": 100,
     "widget_konum": None,
     "baslangicta_ac": False,
@@ -481,6 +485,41 @@ def api_json(url, **kw):
     r = OTURUM.get(url, timeout=15, **kw)
     r.raise_for_status()
     return r.json()
+
+
+HAVA_KODLARI = {
+    0: ("Açık", "☀️"), 1: ("Çoğunlukla açık", "🌤️"), 2: ("Parçalı bulutlu", "⛅"), 3: ("Kapalı", "☁️"),
+    45: ("Sisli", "🌫️"), 48: ("Sisli", "🌫️"), 51: ("Çiseleyen", "🌦️"), 53: ("Çiseleyen", "🌦️"),
+    55: ("Çiseleyen", "🌦️"), 56: ("Donan çisenti", "🌧️"), 57: ("Donan çisenti", "🌧️"),
+    61: ("Hafif yağmur", "🌦️"), 63: ("Yağmurlu", "🌧️"), 65: ("Şiddetli yağmur", "🌧️"),
+    66: ("Donan yağmur", "🌧️"), 67: ("Donan yağmur", "🌧️"), 71: ("Hafif kar", "🌨️"),
+    73: ("Karlı", "🌨️"), 75: ("Yoğun kar", "❄️"), 77: ("Kar taneleri", "❄️"),
+    80: ("Sağanak", "🌦️"), 81: ("Sağanak", "🌧️"), 82: ("Şiddetli sağanak", "⛈️"),
+    85: ("Kar sağanağı", "🌨️"), 86: ("Kar sağanağı", "🌨️"), 95: ("Gök gürültülü", "⛈️"),
+    96: ("Dolulu fırtına", "⛈️"), 99: ("Dolulu fırtına", "⛈️"),
+}
+
+
+def hava_getir(lat, lon):
+    """Open-Meteo'dan anlık hava durumu (anahtar gerektirmez)."""
+    d = api_json("https://api.open-meteo.com/v1/forecast", params={
+        "latitude": lat, "longitude": lon, "current": "temperature_2m,weather_code",
+        "timezone": "Europe/Istanbul"})
+    c = d["current"]
+    ad, simge = HAVA_KODLARI.get(int(c.get("weather_code", 0)), ("", "🌡️"))
+    return {"sicaklik": round(float(c["temperature_2m"])), "aciklama": t(ad), "simge": simge}
+
+
+def hava_tam(ayar):
+    """İlçe adını koordinata çevirir (kayıtlıysa onu kullanır), sonra hava durumunu alır."""
+    k = ayar.get("hava_koord") or {}
+    if not (k.get("ilce") == ayar.get("ilce_id") and "lat" in k):
+        sorgu = f"{ayar.get('ilce_adi') or ''}, Türkiye"
+        d = api_json(HARITA_API, params={"q": sorgu, "format": "json", "limit": 1, "accept-language": "tr"})
+        if not d:
+            raise RuntimeError("konum bulunamadı")
+        k = {"ilce": ayar.get("ilce_id"), "lat": float(d[0]["lat"]), "lon": float(d[0]["lon"])}
+    return {"koord": k, "hava": hava_getir(k["lat"], k["lon"])}
 
 
 def ulkeleri_getir():
@@ -1342,9 +1381,31 @@ class KiblePusulasi(QWidget):
 # ──────────────────────────────────────────────────────────────
 #  Masaüstü widget'ı
 # ──────────────────────────────────────────────────────────────
+WIDGET_BOYUTLARI = {
+    "kucuk": (QSize(250, 176), 26),
+    "normal": (QSize(330, 300), 34),
+    "buyuk": (QSize(420, 384), 44),
+}
+
+
+def _widget_zemini_ciz(w, p, yaricap):
+    p.setRenderHint(QPainter.Antialiasing)
+    alan = QRectF(w.rect()).adjusted(1, 1, -1, -1)
+    yol = QPainterPath()
+    yol.addRoundedRect(alan, yaricap, yaricap)
+    grad = QLinearGradient(0, 0, 0, w.height())
+    grad.setColorAt(0, QColor(14, 77, 58, 240))
+    grad.setColorAt(1, QColor(6, 40, 30, 245))
+    p.fillPath(yol, grad)
+    p.setClipPath(yol)
+    desen_ciz(p, alan, alfa=30, aralik=56)
+    p.setClipping(False)
+    p.setPen(QPen(QColor(ALTIN), 1.6))
+    p.drawPath(yol)
+
+
 class MasaustuWidget(QWidget):
-    NORMAL = QSize(330, 278)
-    KUCUK = QSize(236, 120)
+    """Masaüstü widget'ı: hava durumu üstte, sonra normal saat, altında vakte kalan süre."""
 
     def __init__(self, ana):
         super().__init__()
@@ -1357,26 +1418,15 @@ class MasaustuWidget(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(18, 12, 18, 14)
         lay.setSpacing(2)
-
-        self.ust = QWidget()
-        ul = QHBoxLayout(self.ust)
-        ul.setContentsMargins(0, 0, 0, 0)
-        self.lbl_konum = etiket("", 12, ALTIN_ACIK)
-        self.lbl_saat = etiket("--:--:--", 20, None, True)
-        ul.addWidget(self.lbl_konum)
-        ul.addStretch()
-        ul.addWidget(self.lbl_saat)
-        lay.addWidget(self.ust)
-
-        self.lbl_hicri = etiket("", 12, ALTIN_ACIK, hiza=Qt.AlignCenter)
-        lay.addWidget(self.lbl_hicri)
-        self.lbl_sonraki = etiket("", 13, ALTIN_ACIK, hiza=Qt.AlignCenter)
-        self.lbl_sayac = etiket("--:--:--", 38, ALTIN, True, Qt.AlignCenter)
-        lay.addWidget(self.lbl_sonraki)
-        lay.addWidget(self.lbl_sayac)
+        self.lbl_hava = etiket("", 13, KREM, hiza=Qt.AlignCenter)
+        self.lbl_saat = etiket("--:--:--", 34, KREM, True, Qt.AlignCenter)
+        self.lbl_sonraki = etiket("", 12, ALTIN_ACIK, hiza=Qt.AlignCenter)
+        self.lbl_sayac = etiket("--:--:--", 34, ALTIN, True, Qt.AlignCenter)
+        self.lbl_hicri = etiket("", 11, ALTIN_ACIK, hiza=Qt.AlignCenter)
         self.lbl_afis = etiket("", 12, KREM, hiza=Qt.AlignCenter)
         self.lbl_afis.setWordWrap(True)
-        lay.addWidget(self.lbl_afis)
+        for w in (self.lbl_hava, self.lbl_saat, self.lbl_sonraki, self.lbl_sayac, self.lbl_hicri, self.lbl_afis):
+            lay.addWidget(w)
         lay.addStretch()
 
         self.alt = QWidget()
@@ -1404,6 +1454,12 @@ class MasaustuWidget(QWidget):
         self._kayit_zamanlayici = QTimer(self, singleShot=True, interval=800)
         self._kayit_zamanlayici.timeout.connect(self._konumu_kaydet)
 
+    def _boyut(self):
+        if self.ana.ayar.get("widget_kucuk"):
+            return "kucuk"
+        b = self.ana.ayar.get("widget_boyut", "normal")
+        return b if b in WIDGET_BOYUTLARI else "normal"
+
     def _bayraklari_ayarla(self):
         bayrak = Qt.FramelessWindowHint | Qt.Tool
         if self.ana.ayar.get("widget_ustte", True):
@@ -1415,36 +1471,31 @@ class MasaustuWidget(QWidget):
         ustte = bool(self.windowFlags() & Qt.WindowStaysOnTopHint)
         if ustte != self.ana.ayar.get("widget_ustte", True):
             self._bayraklari_ayarla()
-        kucuk = self.ana.ayar.get("widget_kucuk", False)
-        for w in (self.ust, self.lbl_hicri, self.alt):
+        boyut = self._boyut()
+        kucuk = boyut == "kucuk"
+        boy, font = WIDGET_BOYUTLARI[boyut]
+        for w in (self.lbl_hicri, self.lbl_afis, self.alt, self.lbl_imza):
             w.setVisible(not kucuk)
-        self.lbl_sayac.setStyleSheet(f"color:{ALTIN}; font-size:{32 if kucuk else 38}px; font-weight:bold;")
-        self.setFixedSize(self.KUCUK if kucuk else self.NORMAL)
+        for l in (self.lbl_saat, self.lbl_sayac):
+            renk = KREM if l is self.lbl_saat else ALTIN
+            l.setStyleSheet(f"color:{renk}; font-size:{font}px; font-weight:bold;")
+        hava_px = {"kucuk": 10, "normal": 13, "buyuk": 15}[boyut]
+        self.lbl_hava.setStyleSheet(f"color:{KREM}; font-size:{hava_px}px;")
+        self.setFixedSize(boy)
         self.setWindowOpacity(max(30, min(100, int(self.ana.ayar.get("widget_saydamlik", 100)))) / 100)
         if gorunur:
             self.show()
 
     def paintEvent(self, _):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        alan = QRectF(self.rect()).adjusted(1, 1, -1, -1)
-        yol = QPainterPath()
-        yol.addRoundedRect(alan, 18, 18)
-        grad = QLinearGradient(0, 0, 0, self.height())
-        grad.setColorAt(0, QColor(14, 77, 58, 240))
-        grad.setColorAt(1, QColor(6, 40, 30, 245))
-        p.fillPath(yol, grad)
-        p.setClipPath(yol)
-        desen_ciz(p, alan, alfa=30, aralik=56)
-        p.setClipping(False)
-        p.setPen(QPen(QColor(ALTIN), 1.6))
-        p.drawPath(yol)
+        _widget_zemini_ciz(self, p, 18)
 
     def guncelle(self, simdi, konum, sayac_metni, hedef, saatler, simdiki_anahtar, hicri, afis):
+        hava = self.ana.hava_metni
+        self.lbl_hava.setText(f"{konum}   {hava}" if hava else konum)
         self.lbl_saat.setText(simdi.strftime("%H:%M:%S"))
-        self.lbl_konum.setText(konum)
         self.lbl_hicri.setText(hicri)
-        kucuk = self.ana.ayar.get("widget_kucuk", False)
+        kucuk = self._boyut() == "kucuk"
         self.lbl_afis.setText("" if kucuk else afis)
         self.lbl_afis.setVisible(bool(afis) and not kucuk)
         if hedef:
@@ -1479,22 +1530,105 @@ class MasaustuWidget(QWidget):
         self.ayarlari_uygula()
         self.ana.tik()
 
+    def _boyut_sec(self, anahtar):
+        self.ana.ayar["widget_kucuk"] = False
+        self._ayar_degistir("widget_boyut", anahtar)
+
     def contextMenuEvent(self, e):
         m = QMenu(self)
         m.addAction(t("Ana pencereyi aç"), self.ana.goster)
-        for metin, anahtar in ((t("Her zaman üstte"), "widget_ustte"), (t("Küçük mod"), "widget_kucuk")):
-            a = m.addAction(metin)
+        a = m.addAction(t("Her zaman üstte"))
+        a.setCheckable(True)
+        a.setChecked(bool(self.ana.ayar.get("widget_ustte", True)))
+        a.toggled.connect(lambda deger: self._ayar_degistir("widget_ustte", deger))
+        boy = m.addMenu(t("Boyut"))
+        for anahtar, metin in (("kucuk", t("Küçük")), ("normal", t("Normal")), ("buyuk", t("Büyük"))):
+            a = boy.addAction(metin)
             a.setCheckable(True)
-            a.setChecked(bool(self.ana.ayar.get(anahtar)))
-            a.toggled.connect(lambda deger, k=anahtar: self._ayar_degistir(k, deger))
+            a.setChecked(self._boyut() == anahtar)
+            a.triggered.connect(lambda _=False, k=anahtar: self._boyut_sec(k))
         saydam = m.addMenu(t("Saydamlık"))
         for yuzde in (100, 90, 75, 60, 45):
             a = saydam.addAction(f"%{yuzde}")
             a.triggered.connect(lambda _=False, y=yuzde: self._ayar_degistir("widget_saydamlik", y))
+        z = m.addAction(t("Zikirmatik widget'ı"))
+        z.setCheckable(True)
+        z.setChecked(self.ana.zikir.isVisible())
+        z.triggered.connect(lambda _=False: self.ana.zikir_degistir())
         if self.ana.ses.caliyor():
             m.addAction(t("Ezanı durdur"), self.ana.sesi_durdur)
         m.addSeparator()
         m.addAction(t("Widget'ı gizle"), self.ana.widget_degistir)
+        m.exec(e.globalPos())
+
+
+class ZikirWidget(QWidget):
+    """Küçük zikirmatik widget'ı: dokunup say, sağ tıkla sıfırla."""
+
+    def __init__(self, ana):
+        super().__init__()
+        self.ana = ana
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setWindowTitle(t("Zikirmatik"))
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint)
+        self.setFixedSize(QSize(190, 140))
+        self._basili = None
+        self._suruklendi = False
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(14, 10, 14, 10)
+        lay.setSpacing(0)
+        self.lbl_baslik = etiket(t("Zikirmatik"), 12, ALTIN_ACIK, hiza=Qt.AlignCenter)
+        self.lbl_sayi = etiket(str(int(ana.ayar.get("zikir_sayi", 0))), 40, ALTIN, True, Qt.AlignCenter)
+        self.lbl_ipucu = etiket(t("Dokun: say · Sağ tık: menü"), 9, KREM, hiza=Qt.AlignCenter)
+        for w in (self.lbl_baslik, self.lbl_sayi, self.lbl_ipucu):
+            lay.addWidget(w)
+
+        konum = ana.ayar.get("zikir_konum")
+        if konum:
+            self.move(konum[0], konum[1])
+        else:
+            ekran = QApplication.primaryScreen().availableGeometry()
+            self.move(ekran.right() - self.width() - 24, ekran.top() + 330)
+
+    def paintEvent(self, _):
+        _widget_zemini_ciz(self, QPainter(self), 16)
+
+    def _say(self):
+        n = int(self.ana.ayar.get("zikir_sayi", 0)) + 1
+        self.ana.ayar["zikir_sayi"] = n
+        ayar_kaydet(self.ana.ayar)
+        self.lbl_sayi.setText(str(n))
+
+    def _sifirla(self):
+        self.ana.ayar["zikir_sayi"] = 0
+        ayar_kaydet(self.ana.ayar)
+        self.lbl_sayi.setText("0")
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.LeftButton:
+            self._basili = e.globalPos()
+            self._suruklendi = False
+
+    def mouseMoveEvent(self, e):
+        if self._basili is not None and not self._suruklendi:
+            if (e.globalPos() - self._basili).manhattanLength() > 6:
+                self._suruklendi = True
+                self.windowHandle().startSystemMove()
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == Qt.LeftButton and self._basili is not None:
+            if self._suruklendi:
+                self.ana.ayar["zikir_konum"] = [self.x(), self.y()]
+                ayar_kaydet(self.ana.ayar)
+            else:
+                self._say()
+        self._basili = None
+
+    def contextMenuEvent(self, e):
+        m = QMenu(self)
+        m.addAction(t("Sayacı sıfırla"), self._sifirla)
+        m.addAction(t("Widget'ı gizle"), self.ana.zikir_degistir)
         m.exec(e.globalPos())
 
 
@@ -2658,9 +2792,15 @@ class AnaPencere(QMainWindow):
 
         self._arayuz_kur()
         self._tepsi_kur()
+        self.hava_metni = ""
+        self._hava_zaman = 0.0
+        self._hava_yukleniyor = False
         self.widget = MasaustuWidget(self)
+        self.zikir = ZikirWidget(self)
         if self.ayar.get("widget_acik", True):
             self.widget.show()
+        if self.ayar.get("zikir_widget_acik"):
+            self.zikir.show()
 
         self.zamanlayici = QTimer(self, interval=1000)
         self.zamanlayici.timeout.connect(self.tik)
@@ -2883,16 +3023,16 @@ class AnaPencere(QMainWindow):
 
     # ---------- pencere düğmeleri ----------
     def tam_ekran_degistir(self):
-        if self.isFullScreen():
+        if self.isMaximized():
             self.showNormal()
             self.baslik.btn_tam.setText("⛶")
         else:
-            self.showFullScreen()
+            self.showMaximized()
             self.baslik.btn_tam.setText("🗗")
         self.centralWidget().update()
 
     def keyPressEvent(self, e):
-        if e.key() == Qt.Key_Escape and self.isFullScreen():
+        if e.key() == Qt.Key_Escape and self.isMaximized():
             self.tam_ekran_degistir()
         elif e.key() == Qt.Key_F11:
             self.tam_ekran_degistir()
@@ -2934,6 +3074,33 @@ class AnaPencere(QMainWindow):
         program, argumanlar = _calistirma_komutu()
         QProcess.startDetached(program, argumanlar + ["--yeniden"])
         self.cikis()
+
+    def _hava_kontrol(self):
+        if self._hava_yukleniyor or not self.ayar.get("ilce_id"):
+            return
+        if time.time() - self._hava_zaman < 1800:
+            return
+        self._hava_yukleniyor = True
+        arkaplanda(hava_tam, dict(self.ayar), bitti=self._hava_geldi, hata=self._hava_hata)
+
+    def _hava_geldi(self, sonuc):
+        self._hava_yukleniyor = False
+        self._hava_zaman = time.time()
+        h = sonuc["hava"]
+        self.hava_metni = f"{h['simge']} {h['sicaklik']}°  {h['aciklama']}"
+        if self.ayar.get("hava_koord") != sonuc["koord"]:
+            self.ayar["hava_koord"] = sonuc["koord"]
+            ayar_kaydet(self.ayar)
+
+    def _hava_hata(self, _=None):
+        self._hava_yukleniyor = False
+        self._hava_zaman = time.time() - 1200  # 10 dk sonra yeniden dene
+
+    def zikir_degistir(self):
+        acik = not self.zikir.isVisible()
+        self.zikir.setVisible(acik)
+        self.ayar["zikir_widget_acik"] = acik
+        ayar_kaydet(self.ayar)
 
     def widget_degistir(self):
         acik = not self.widget.isVisible()
@@ -3181,6 +3348,7 @@ class AnaPencere(QMainWindow):
         simdi = dt.datetime.now()
         bugun = simdi.date()
         self.lbl_saat.setText(simdi.strftime("%H:%M:%S"))
+        self._hava_kontrol()
 
         kayit = gun_kaydi(self.vakitler, bugun)
         hicri = hicri_metin(kayit)

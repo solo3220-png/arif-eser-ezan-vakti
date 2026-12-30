@@ -282,6 +282,34 @@ Sağa dön ↻ ¦ Turn right ↻ ¦ Nach rechts drehen ↻ ¦ Поверните
 Sola dön ↺ ¦ Turn left ↺ ¦ Nach links drehen ↺ ¦ Поверните налево ↺ ¦ استدر يساراً ↺
 Bu cihazda pusula sensörü bulunamadı. Kuzeyi bulup saat yönünde yukarıdaki açı kadar dön. ¦ No compass sensor found on this device. Find north and turn clockwise by the angle above. ¦ Kein Kompasssensor gefunden. Finden Sie Norden und drehen Sie sich im Uhrzeigersinn um den obigen Winkel. ¦ Датчик компаса не найден. Найдите север и повернитесь по часовой стрелке на указанный угол. ¦ لا توجد بوصلة في هذا الجهاز. حدّد الشمال ثم استدر باتجاه عقارب الساعة بمقدار الزاوية أعلاه.
 Telefonu yere paralel tut. Pusula sapıyorsa telefonu havada 8 çizerek kalibre et. Metal eşyalardan ve mıknatıslı kılıflardan uzak dur. ¦ Hold the phone flat. If the compass drifts, calibrate it by drawing a figure 8 in the air. Keep away from metal objects and magnetic cases. ¦ Halten Sie das Telefon waagerecht. Weicht der Kompass ab, kalibrieren Sie ihn mit einer Acht in der Luft. Halten Sie Abstand zu Metall und magnetischen Hüllen. ¦ Держите телефон горизонтально. Если компас сбивается, откалибруйте его, рисуя в воздухе восьмёрку. Держитесь подальше от металла и магнитных чехлов. ¦ أمسك الهاتف أفقياً. إن انحرفت البوصلة فعايرها برسم الرقم 8 في الهواء. ابتعد عن المعادن والأغطية المغناطيسية.
+Boyut ¦ Size ¦ Größe ¦ Размер ¦ الحجم
+Küçük ¦ Small ¦ Klein ¦ Маленький ¦ صغير
+Normal ¦ Normal ¦ Normal ¦ Обычный ¦ عادي
+Büyük ¦ Large ¦ Groß ¦ Большой ¦ كبير
+Zikirmatik widget'ı ¦ Dhikr counter widget ¦ Zikir-Zähler-Widget ¦ Виджет счётчика зикра ¦ أداة عداد الذكر
+Zikirmatik ¦ Dhikr counter ¦ Zikirmatik ¦ Зикрматик ¦ عداد الذكر
+Sayacı sıfırla ¦ Reset counter ¦ Zähler zurücksetzen ¦ Сбросить счётчик ¦ إعادة تعيين العداد
+Dokun: say · Sağ tık: menü ¦ Tap to count · Right-click: menu ¦ Tippen zum Zählen · Rechtsklick: Menü ¦ Нажмите: счёт · ПКМ: меню ¦ اضغط للعد · زر يمين: القائمة
+Açık ¦ Clear ¦ Klar ¦ Ясно ¦ صافٍ
+Çoğunlukla açık ¦ Mostly clear ¦ Überwiegend klar ¦ Преимущественно ясно ¦ صافٍ في الغالب
+Parçalı bulutlu ¦ Partly cloudy ¦ Teilweise bewölkt ¦ Переменная облачность ¦ غائم جزئياً
+Kapalı ¦ Overcast ¦ Bedeckt ¦ Пасмурно ¦ غائم
+Sisli ¦ Foggy ¦ Neblig ¦ Туман ¦ ضبابي
+Çiseleyen ¦ Drizzle ¦ Nieselregen ¦ Морось ¦ رذاذ
+Donan çisenti ¦ Freezing drizzle ¦ Gefrierender Nieselregen ¦ Ледяная морось ¦ رذاذ متجمد
+Hafif yağmur ¦ Light rain ¦ Leichter Regen ¦ Небольшой дождь ¦ مطر خفيف
+Yağmurlu ¦ Rainy ¦ Regnerisch ¦ Дождливо ¦ ممطر
+Şiddetli yağmur ¦ Heavy rain ¦ Starker Regen ¦ Сильный дождь ¦ مطر غزير
+Donan yağmur ¦ Freezing rain ¦ Gefrierender Regen ¦ Ледяной дождь ¦ مطر متجمد
+Hafif kar ¦ Light snow ¦ Leichter Schnee ¦ Небольшой снег ¦ ثلج خفيف
+Karlı ¦ Snowy ¦ Schneefall ¦ Снегопад ¦ ثلجي
+Yoğun kar ¦ Heavy snow ¦ Starker Schneefall ¦ Сильный снег ¦ ثلج كثيف
+Kar taneleri ¦ Snow grains ¦ Schneegriesel ¦ Снежная крупа ¦ حبيبات الثلج
+Sağanak ¦ Showers ¦ Schauer ¦ Ливень ¦ زخات
+Şiddetli sağanak ¦ Heavy showers ¦ Starke Schauer ¦ Сильный ливень ¦ زخات قوية
+Kar sağanağı ¦ Snow showers ¦ Schneeschauer ¦ Снегопад ¦ زخات ثلجية
+Gök gürültülü ¦ Thunderstorm ¦ Gewitter ¦ Гроза ¦ عاصفة رعدية
+Dolulu fırtına ¦ Hailstorm ¦ Hagelsturm ¦ Град ¦ عاصفة برد
 """
 
 _KODLAR = ["en", "de", "ru", "ar"]

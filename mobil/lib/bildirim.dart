@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:http/http.dart' as http;
 import 'package:timezone/data/latest.dart' as tzveri;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -207,6 +208,40 @@ Future<void> testBildirimi() async {
 }
 
 /// Ana ekran widget'ının verisini günceller.
+/// Open-Meteo kodu -> (açıklama, simge). Anahtar gerektirmez.
+const _havaKodlari = <int, List<String>>{
+  0: ['Açık', '☀️'], 1: ['Çoğunlukla açık', '🌤️'], 2: ['Parçalı bulutlu', '⛅'], 3: ['Kapalı', '☁️'],
+  45: ['Sisli', '🌫️'], 48: ['Sisli', '🌫️'], 51: ['Çiseleyen', '🌦️'], 53: ['Çiseleyen', '🌦️'],
+  55: ['Çiseleyen', '🌦️'], 61: ['Hafif yağmur', '🌦️'], 63: ['Yağmurlu', '🌧️'], 65: ['Şiddetli yağmur', '🌧️'],
+  71: ['Hafif kar', '🌨️'], 73: ['Karlı', '🌨️'], 75: ['Yoğun kar', '❄️'], 80: ['Sağanak', '🌦️'],
+  81: ['Sağanak', '🌧️'], 82: ['Şiddetli sağanak', '⛈️'], 85: ['Kar sağanağı', '🌨️'], 86: ['Kar sağanağı', '🌨️'],
+  95: ['Gök gürültülü', '⛈️'], 96: ['Dolulu fırtına', '⛈️'], 99: ['Dolulu fırtına', '⛈️'],
+};
+
+String _havaMetni = '';
+DateTime _havaZamani = DateTime.fromMillisecondsSinceEpoch(0);
+
+/// Konumdaki anlık hava durumu. 30 dakikada bir yenilenir; hata olursa son değer kalır.
+Future<String> havaMetni() async {
+  final lat = (durum.ayar['lat'] as num?)?.toDouble();
+  final lon = (durum.ayar['lon'] as num?)?.toDouble();
+  if (lat == null || lon == null) return _havaMetni;
+  if (_havaMetni.isNotEmpty && DateTime.now().difference(_havaZamani).inMinutes < 30) return _havaMetni;
+  try {
+    final uri = Uri.parse('https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon'
+        '&current=temperature_2m,weather_code&timezone=Europe%2FIstanbul');
+    final r = await http.get(uri).timeout(const Duration(seconds: 8));
+    if (r.statusCode != 200) return _havaMetni;
+    final c = (jsonDecode(r.body) as Map)['current'] as Map;
+    final kod = (c['weather_code'] as num).toInt();
+    final sicaklik = (c['temperature_2m'] as num).round();
+    final k = _havaKodlari[kod] ?? const ['', '🌡️'];
+    _havaMetni = '${k[1]} $sicaklik°  ${t(k[0])}';
+    _havaZamani = DateTime.now();
+  } catch (_) {}
+  return _havaMetni;
+}
+
 Future<void> widgetGuncelle() async {
   try {
     final liste = durum.vakitler;
@@ -223,7 +258,11 @@ Future<void> widgetGuncelle() async {
     await HomeWidget.saveWidgetData<String>('bugun', jsonEncode(bugun));
     await HomeWidget.saveWidgetData<String>('konum', durum.konumMetni());
     await HomeWidget.saveWidgetData<String>('hicri', hicriMetin(gunKaydi(liste, simdi)));
+    final hava = await havaMetni();
+    final konum = durum.konumMetni();
+    await HomeWidget.saveWidgetData<String>('hava', hava.isEmpty ? konum : '$konum  ·  $hava');
     await HomeWidget.updateWidget(androidName: 'VakitWidget');
+    await HomeWidget.updateWidget(androidName: 'ZikirWidget');
   } catch (_) {}
 }
 

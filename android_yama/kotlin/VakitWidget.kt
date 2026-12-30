@@ -10,6 +10,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
 import java.text.SimpleDateFormat
@@ -17,14 +18,20 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Ana ekran widget'ı: konum, hicri tarih, sıradaki vakit ve geri sayım, günün 6 vakti.
+ * Ana ekran widget'ı, yukarıdan aşağıya:
+ *  hava durumu (konum · sıcaklık), normal saat, sonraki vakit ve aynı boyutta geri sayım,
+ *  günün 6 vakti, hicri tarih ve imza.
+ * Boyut küçülünce vakit satırı ve imza gizlenir.
  * Veriyi Flutter tarafı (home_widget) "HomeWidgetPreferences" içine yazar.
- * Sıradaki vakit girince kendini yeniden çizmek için alarm kurar.
  */
 class VakitWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         guncelle(context, manager, ids)
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, opts: android.os.Bundle) {
+        guncelle(context, manager, intArrayOf(id))
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -71,8 +78,22 @@ class VakitWidget : AppWidgetProvider() {
 
             for (id in ids) {
                 val v = RemoteViews(context.packageName, R.layout.vakit_widget)
-                v.setTextViewText(R.id.konum, prefs.getString("konum", "") ?: "")
+
+                // Hava durumu en üstte; yoksa sadece konum.
+                val hava = prefs.getString("hava", "") ?: ""
+                val konum = prefs.getString("konum", "") ?: ""
+                v.setTextViewText(R.id.hava, if (hava.isNotEmpty()) hava else konum)
+
+                // Boyuta göre içerik: küçük boyutta vakit satırı ve imza gizlenir.
+                val yukseklik = manager.getAppWidgetOptions(id)
+                    .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+                val buyuk = yukseklik == 0 || yukseklik >= 150
+                v.setViewVisibility(R.id.vakitSatir, if (buyuk) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.hicri, if (buyuk) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.imza, if (buyuk) View.VISIBLE else View.GONE)
+
                 v.setTextViewText(R.id.hicri, prefs.getString("hicri", "") ?: "")
+
                 if (sonrakiZaman > 0) {
                     v.setTextViewText(R.id.sonraki, sonrakiAd + "  " + saatBicimi.format(Date(sonrakiZaman)))
                     val taban = SystemClock.elapsedRealtime() + (sonrakiZaman - simdi)

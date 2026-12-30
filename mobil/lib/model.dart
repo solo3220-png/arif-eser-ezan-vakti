@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ceviri.dart';
 
-const surum = '1.2.0';
+const surum = '1.3.0';
 const uygulamaAdi = 'Arif ESER Ezan Vakti';
 const kisaAd = 'Ezan Vakti'; // uygulama içinde görünen ad
 const githubRepo = 'solo3220-png/arif-eser-ezan-vakti';

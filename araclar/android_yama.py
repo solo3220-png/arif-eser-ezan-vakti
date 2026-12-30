@@ -52,6 +52,12 @@ def manifest():
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/vakit_widget_info" />
         </receiver>
+        <receiver android:name=".ZikirWidget" android:exported="true" android:label="Zikirmatik">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/zikir_widget_info" />
+        </receiver>
     </application>"""
     s = s.replace("</application>", alicilar, 1)
     yaz(yol, s)
@@ -93,7 +99,8 @@ def gradle():
 
 def dosyalar():
     os.makedirs(PAKET_YOLU, exist_ok=True)
-    shutil.copy(os.path.join(YAMA, "kotlin", "VakitWidget.kt"), PAKET_YOLU)
+    for dosya in ("VakitWidget.kt", "ZikirWidget.kt"):
+        shutil.copy(os.path.join(YAMA, "kotlin", dosya), PAKET_YOLU)
     res_hedef = os.path.join(APP, "src", "main", "res")
     for kok, _, adlar in os.walk(os.path.join(YAMA, "res")):
         goreli = os.path.relpath(kok, os.path.join(YAMA, "res"))
