@@ -4,49 +4,147 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_arka"
-    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="8dp">
 
-    <TextView
-        android:id="@+id/hava"
+    <!-- Üst satır: ayarlar butonu (sol) ve konum (sağ) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#E9D58A"
-        android:textSize="13sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextClock
-        android:id="@+id/saat"
+        <TextView
+            android:id="@+id/ayar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="4dp"
+            android:text="⚙"
+            android:textColor="#E9D58A"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/konum"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="#E9D58A"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Orta: saat kutusu (sol, tıklanınca alarmlar) ve sonraki vaktin geri sayımı -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
+
+        <LinearLayout
+            android:id="@+id/saatKutu"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.15"
+            android:background="@drawable/widget_saat_kutu"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tarih"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="#E9D58A"
+                android:textSize="9sp" />
+
+            <TextClock
+                android:id="@+id/saat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="#F5EFD9"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/sonraki"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#F5EFD9"
+                android:textSize="11sp" />
+
+            <Chronometer
+                android:id="@+id/sayac"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#D4AF37"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Alt: hava durumu özeti ve saatlik/günlük tahmin (boyut büyükse) -->
+    <LinearLayout
+        android:id="@+id/havaAlan"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:format12Hour="HH:mm"
-        android:format24Hour="HH:mm"
-        android:gravity="center"
-        android:textColor="#F5EFD9"
-        android:textSize="30sp"
-        android:textStyle="bold" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/sonraki"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:maxLines="1"
-        android:textColor="#F5EFD9"
-        android:textSize="12sp" />
+        <TextView
+            android:id="@+id/havaAnlik"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#F5EFD9"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
-    <Chronometer
-        android:id="@+id/sayac"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:textColor="#D4AF37"
-        android:textSize="30sp"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/havaOzet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#E9D58A"
+            android:textSize="9sp" />
 
+        <LinearLayout
+            android:id="@+id/tahminSatir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/tahmin0" style="@style/WidgetVakit" />
+            <TextView android:id="@+id/tahmin1" style="@style/WidgetVakit" />
+            <TextView android:id="@+id/tahmin2" style="@style/WidgetVakit" />
+            <TextView android:id="@+id/tahmin3" style="@style/WidgetVakit" />
+            <TextView android:id="@+id/tahmin4" style="@style/WidgetVakit" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- En büyük boyutta: günün vakitleri, hicri tarih ve imza -->
     <LinearLayout
         android:id="@+id/vakitSatir"
         android:layout_width="match_parent"

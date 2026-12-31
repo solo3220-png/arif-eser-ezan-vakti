@@ -1,3 +1,14 @@
+## Arif ESER Ezan Vakti v1.3.1 🕌
+
+**Yenilikler (Android ana ekran widget'ı)**
+- 🕐 **Yeni düzen:** Solda dikdörtgen saat kutusu, hemen üstünde küçük tarih. Ortada sonraki vaktin adı ve geri sayımı. Sağ üstte konum, altta hava durumu özeti (rüzgar, nem) ve tahmin.
+- ⏰ **Saate dokununca alarmlar açılır** (cihazın saat uygulaması).
+- ⚙ **Sol üstteki ayar butonu** uygulamanın ayarlar sayfasını doğrudan açar.
+- 🌤️ **Hava tahmini seçimi:** Ayarlar → Ana ekran hava tahmini: Saatlik (5 saat) ya da Günlük (5 gün).
+- 📐 **Boyut:** Kenarından tutup serbestçe boyutlandırılabilir. Küçük boyutta hava ve vakitler gizlenir, büyükte günün vakitleri de görünür.
+
+**Not:** Masaüstü uygulaması bu sürümde değişmedi; sadece sürüm numarası 1.3.1 yapıldı.
+
 ## Arif ESER Ezan Vakti v1.3.0 🕌
 
 **Yenilikler**

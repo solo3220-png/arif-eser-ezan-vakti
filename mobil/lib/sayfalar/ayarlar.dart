@@ -204,6 +204,21 @@ class _AyarlarSayfasiState extends State<AyarlarSayfasi> {
               },
             ),
           ),
+          ListTile(
+            title: Text(t('Ana ekran hava tahmini'), style: const TextStyle(color: krem)),
+            trailing: DropdownButton<String>(
+              value: a['hava_mod'] == 'gunluk' ? 'gunluk' : 'saatlik',
+              dropdownColor: yesilKoyu,
+              items: [
+                DropdownMenuItem(value: 'saatlik', child: Text(t('Saatlik'))),
+                DropdownMenuItem(value: 'gunluk', child: Text(t('Günlük (5 gün)'))),
+              ],
+              onChanged: (v) {
+                a['hava_mod'] = v;
+                _degisti();
+              },
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Wrap(spacing: 8, runSpacing: 8, children: [

@@ -33,7 +33,9 @@ def manifest():
                ]
     satirlar = "".join(f'    <uses-permission android:name="android.permission.{i}" />\n' for i in izinler
                        if f"android.permission.{i}\"" not in s)
-    s = s.replace("<application", satirlar + "    <application", 1)
+    sorgu = ('    <queries>\n        <intent>\n            <action android:name="android.intent.action.SHOW_ALARMS" />\n'
+             '        </intent>\n    </queries>\n') if "SHOW_ALARMS" not in s else ""
+    s = s.replace("<application", satirlar + sorgu + "    <application", 1)
     s = re.sub(r'android:label="[^"]*"', 'android:label="Arif ESER Ezan Vakti"', s, count=1)
     alicilar = """
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

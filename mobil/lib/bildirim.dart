@@ -218,30 +218,76 @@ const _havaKodlari = <int, List<String>>{
   95: ['Gök gürültülü', '⛈️'], 96: ['Dolulu fırtına', '⛈️'], 99: ['Dolulu fırtına', '⛈️'],
 };
 
-String _havaMetni = '';
-DateTime _havaZamani = DateTime.fromMillisecondsSinceEpoch(0);
+const _gunKisa = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const _gunUzun = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
-/// Konumdaki anlık hava durumu. 30 dakikada bir yenilenir; hata olursa son değer kalır.
-Future<String> havaMetni() async {
-  final lat = (durum.ayar['lat'] as num?)?.toDouble();
-  final lon = (durum.ayar['lon'] as num?)?.toDouble();
-  if (lat == null || lon == null) return _havaMetni;
-  if (_havaMetni.isNotEmpty && DateTime.now().difference(_havaZamani).inMinutes < 30) return _havaMetni;
-  try {
-    final uri = Uri.parse('https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon'
-        '&current=temperature_2m,weather_code&timezone=Europe%2FIstanbul');
-    final r = await http.get(uri).timeout(const Duration(seconds: 8));
-    if (r.statusCode != 200) return _havaMetni;
-    final c = (jsonDecode(r.body) as Map)['current'] as Map;
-    final kod = (c['weather_code'] as num).toInt();
-    final sicaklik = (c['temperature_2m'] as num).round();
-    final k = _havaKodlari[kod] ?? const ['', '🌡️'];
-    _havaMetni = '${k[1]} $sicaklik°  ${t(k[0])}';
-    _havaZamani = DateTime.now();
-  } catch (_) {}
-  return _havaMetni;
+String _kodSimge(Object? kod) => (_havaKodlari[(kod as num).toInt()] ?? const ['', '🌡️'])[1];
+
+class _HavaVerisi {
+  String anlik = '';
+  String ozet = '';
+  List<List<String>> saatlik = const [];
+  List<List<String>> gunluk = const [];
+  DateTime zaman = DateTime.fromMillisecondsSinceEpoch(0);
 }
 
+final _hava = _HavaVerisi();
+
+/// Konumdaki hava durumunu (anlık, saatlik, 5 günlük) çeker. 30 dakikada bir yenilenir;
+/// hata olursa son alınan veri kalır.
+Future<void> havaGetir() async {
+  final lat = (durum.ayar['lat'] as num?)?.toDouble();
+  final lon = (durum.ayar['lon'] as num?)?.toDouble();
+  if (lat == null || lon == null) return;
+  if (_hava.anlik.isNotEmpty && DateTime.now().difference(_hava.zaman).inMinutes < 30) return;
+  try {
+    final uri = Uri.parse('https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon'
+        '&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m'
+        '&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min'
+        '&forecast_days=5&wind_speed_unit=kmh&timezone=Europe%2FIstanbul');
+    final r = await http.get(uri).timeout(const Duration(seconds: 8));
+    if (r.statusCode != 200) return;
+    final j = jsonDecode(r.body) as Map<String, dynamic>;
+
+    final c = j['current'] as Map<String, dynamic>;
+    final k = _havaKodlari[(c['weather_code'] as num).toInt()] ?? const ['', '🌡️'];
+    final sicaklik = (c['temperature_2m'] as num).round();
+    final ruzgar = (c['wind_speed_10m'] as num).round();
+    final nem = (c['relative_humidity_2m'] as num).round();
+    _hava.anlik = '${k[1]} $sicaklik°  ${t(k[0])}';
+    _hava.ozet = '${t('Rüzgar')} $ruzgar km/s  ·  ${t('Nem')} %$nem';
+
+    // Saatlik: içinde bulunulan saatten başlayarak 5 saat
+    final saat = j['hourly'] as Map<String, dynamic>;
+    final zamanlar = (saat['time'] as List).cast<String>();
+    final sicakliklar = saat['temperature_2m'] as List;
+    final kodlar = saat['weather_code'] as List;
+    final simdiSaat = (c['time'] as String).substring(0, 13) + ':00';
+    var bas = zamanlar.indexOf(simdiSaat);
+    if (bas < 0) bas = 0;
+    _hava.saatlik = [
+      for (var i = bas; i < zamanlar.length && i < bas + 5; i++)
+        [zamanlar[i].substring(11, 16), _kodSimge(kodlar[i]), '${(sicakliklar[i] as num).round()}°'],
+    ];
+
+    // Günlük: 5 gün
+    final gun = j['daily'] as Map<String, dynamic>;
+    final gunler = (gun['time'] as List).cast<String>();
+    final gKodlar = gun['weather_code'] as List;
+    final gMax = gun['temperature_2m_max'] as List;
+    final gMin = gun['temperature_2m_min'] as List;
+    _hava.gunluk = [
+      for (var i = 0; i < gunler.length && i < 5; i++)
+        [t(_gunKisa[DateTime.parse(gunler[i]).weekday - 1]), _kodSimge(gKodlar[i]),
+          '${(gMax[i] as num).round()}°/${(gMin[i] as num).round()}°'],
+    ];
+    _hava.zaman = DateTime.now();
+  } catch (_) {}
+}
+
+String _tarihMetni(DateTime s) => '${s.day}.${s.month}  ${t(_gunUzun[s.weekday - 1])}';
+
+/// Ana ekran widget'ının verisini günceller.
 Future<void> widgetGuncelle() async {
   try {
     final liste = durum.vakitler;
@@ -257,10 +303,15 @@ Future<void> widgetGuncelle() async {
     await HomeWidget.saveWidgetData<String>('olaylar', jsonEncode(olaylar));
     await HomeWidget.saveWidgetData<String>('bugun', jsonEncode(bugun));
     await HomeWidget.saveWidgetData<String>('konum', durum.konumMetni());
+    await HomeWidget.saveWidgetData<String>('tarih', _tarihMetni(simdi));
     await HomeWidget.saveWidgetData<String>('hicri', hicriMetin(gunKaydi(liste, simdi)));
-    final hava = await havaMetni();
-    final konum = durum.konumMetni();
-    await HomeWidget.saveWidgetData<String>('hava', hava.isEmpty ? konum : '$konum  ·  $hava');
+
+    await havaGetir();
+    // Ayarlardan seçilen tahmin türü: 'saatlik' (varsayılan) veya 'gunluk'
+    final gunluk = durum.ayar['hava_mod'] == 'gunluk';
+    await HomeWidget.saveWidgetData<String>('hava_anlik', _hava.anlik);
+    await HomeWidget.saveWidgetData<String>('hava_ozet', _hava.ozet);
+    await HomeWidget.saveWidgetData<String>('hava_tahmin', jsonEncode(gunluk ? _hava.gunluk : _hava.saatlik));
     await HomeWidget.updateWidget(androidName: 'VakitWidget');
     await HomeWidget.updateWidget(androidName: 'ZikirWidget');
   } catch (_) {}

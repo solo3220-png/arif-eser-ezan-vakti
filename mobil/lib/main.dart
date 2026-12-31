@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:home_widget/home_widget.dart';
 
 import 'arka_plan.dart';
 import 'bildirim.dart';
@@ -82,6 +83,7 @@ class _AnaIskeletState extends State<AnaIskelet> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     guncellemeBildirimiDokunuldu = guncellemeSayfasiniAc;
+    HomeWidget.widgetClicked.listen(_widgetLinkiAc);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ilkAcilis());
   }
 
@@ -99,7 +101,14 @@ class _AnaIskeletState extends State<AnaIskelet> with WidgetsBindingObserver {
     }
   }
 
+  /// Ana ekran widget'ındaki ⚙ butonu: ezanvakti://ayarlar linki ayarlar sayfasını açar.
+  void _widgetLinkiAc(Uri? uri) {
+    if (uri?.host != 'ayarlar' || !mounted) return;
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const AyarlarSayfasi()));
+  }
+
   Future<void> _ilkAcilis() async {
+    _widgetLinkiAc(await HomeWidget.initiallyLaunchedFromHomeWidget());
     final guncellemedenGeldi = await guncellemeBildirimiyleAcildi();
     if (guncellemedenGeldi && mounted) {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => const GuncellemeSayfasi()));

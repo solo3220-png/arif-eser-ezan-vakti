@@ -8,8 +8,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.provider.AlarmClock
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -18,10 +20,11 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Ana ekran widget'ı, yukarıdan aşağıya:
- *  hava durumu (konum · sıcaklık), normal saat, sonraki vakit ve aynı boyutta geri sayım,
- *  günün 6 vakti, hicri tarih ve imza.
- * Boyut küçülünce vakit satırı ve imza gizlenir.
+ * Ana ekran widget'ı (düzen: sol saat kutusu, orta geri sayım, üstte konum, altta hava).
+ *  - Saat kutusuna dokunmak cihazın alarm ekranını açar.
+ *  - Sol üstteki ⚙ butonu doğrudan uygulamanın ayarlarını açar (ezanvakti://ayarlar).
+ *  - Widget'ın geri kalanına dokunmak uygulamayı açar.
+ * Boyut küçükse hava ve vakit satırları gizlenir.
  * Veriyi Flutter tarafı (home_widget) "HomeWidgetPreferences" içine yazar.
  */
 class VakitWidget : AppWidgetProvider() {
@@ -45,6 +48,7 @@ class VakitWidget : AppWidgetProvider() {
     companion object {
         const val YENILE = "com.arifeser.ezan_vakti.WIDGET_YENILE"
         private val vakitIdleri = intArrayOf(R.id.v0, R.id.v1, R.id.v2, R.id.v3, R.id.v4, R.id.v5)
+        private val tahminIdleri = intArrayOf(R.id.tahmin0, R.id.tahmin1, R.id.tahmin2, R.id.tahmin3, R.id.tahmin4)
 
         fun guncelle(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
@@ -68,31 +72,29 @@ class VakitWidget : AppWidgetProvider() {
                 }
             } catch (e: Exception) {
             }
-            val bugun = try {
-                JSONArray(prefs.getString("bugun", "[]") ?: "[]")
-            } catch (e: Exception) {
-                JSONArray()
-            }
+            val bugun = jsonDizi(prefs.getString("bugun", "[]"))
+            val tahmin = jsonDizi(prefs.getString("hava_tahmin", "[]"))
             val anahtarlar = arrayOf("Imsak", "Gunes", "Ogle", "Ikindi", "Aksam", "Yatsi")
             val saatBicimi = SimpleDateFormat("HH:mm", Locale.getDefault())
 
             for (id in ids) {
                 val v = RemoteViews(context.packageName, R.layout.vakit_widget)
 
-                // Hava durumu en üstte; yoksa sadece konum.
-                val hava = prefs.getString("hava", "") ?: ""
-                val konum = prefs.getString("konum", "") ?: ""
-                v.setTextViewText(R.id.hava, if (hava.isNotEmpty()) hava else konum)
-
-                // Boyuta göre içerik: küçük boyutta vakit satırı ve imza gizlenir.
-                val yukseklik = manager.getAppWidgetOptions(id)
-                    .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-                val buyuk = yukseklik == 0 || yukseklik >= 150
-                v.setViewVisibility(R.id.vakitSatir, if (buyuk) View.VISIBLE else View.GONE)
-                v.setViewVisibility(R.id.hicri, if (buyuk) View.VISIBLE else View.GONE)
-                v.setViewVisibility(R.id.imza, if (buyuk) View.VISIBLE else View.GONE)
-
+                v.setTextViewText(R.id.konum, prefs.getString("konum", "") ?: "")
+                v.setTextViewText(R.id.tarih, prefs.getString("tarih", "") ?: "")
+                v.setTextViewText(R.id.havaAnlik, prefs.getString("hava_anlik", "") ?: "")
+                v.setTextViewText(R.id.havaOzet, prefs.getString("hava_ozet", "") ?: "")
                 v.setTextViewText(R.id.hicri, prefs.getString("hicri", "") ?: "")
+
+                // Boyuta göre içerik: küçükte hava ve vakitler gizlenir, en büyükte her şey görünür.
+                val opts = manager.getAppWidgetOptions(id)
+                val yukseklik = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+                val havaGoster = yukseklik == 0 || yukseklik >= 150
+                val tamGoster = yukseklik == 0 || yukseklik >= 230
+                v.setViewVisibility(R.id.havaAlan, if (havaGoster) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.vakitSatir, if (tamGoster) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.hicri, if (tamGoster) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.imza, if (tamGoster) View.VISIBLE else View.GONE)
 
                 if (sonrakiZaman > 0) {
                     v.setTextViewText(R.id.sonraki, sonrakiAd + "  " + saatBicimi.format(Date(sonrakiZaman)))
@@ -102,6 +104,16 @@ class VakitWidget : AppWidgetProvider() {
                 } else {
                     v.setTextViewText(R.id.sonraki, "—")
                 }
+
+                // Saatlik ya da günlük tahmin (Flutter tarafı hangisinin seçili olduğunu hazırlar)
+                for (k in 0 until 5) {
+                    val metin = if (k < tahmin.length()) {
+                        val a = tahmin.getJSONArray(k)
+                        a.getString(0) + "\n" + a.getString(1) + "\n" + a.getString(2)
+                    } else ""
+                    v.setTextViewText(tahminIdleri[k], metin)
+                }
+
                 for (k in 0 until 6) {
                     val metin = if (k < bugun.length()) {
                         val a = bugun.getJSONArray(k)
@@ -113,6 +125,10 @@ class VakitWidget : AppWidgetProvider() {
                     v.setTextColor(vakitIdleri[k], Color.parseColor(if (simdiki) "#06281E" else if (sirada) "#2BB3A3" else "#F5EFD9"))
                     v.setInt(vakitIdleri[k], "setBackgroundResource", if (simdiki) R.drawable.widget_simdiki else 0)
                 }
+
+                // Tıklamalar: saat kutusu → alarmlar, ⚙ → ayarlar, geri kalan → uygulama
+                v.setOnClickPendingIntent(R.id.saatKutu, alarmNiyeti(context))
+                v.setOnClickPendingIntent(R.id.ayar, ayarNiyeti(context))
                 val ac = context.packageManager.getLaunchIntentForPackage(context.packageName)
                 if (ac != null) {
                     v.setOnClickPendingIntent(R.id.kok, PendingIntent.getActivity(context, 0, ac,
@@ -121,6 +137,36 @@ class VakitWidget : AppWidgetProvider() {
                 manager.updateAppWidget(id, v)
             }
             if (sonrakiZaman > 0) planla(context, sonrakiZaman + 1500)
+        }
+
+        private fun jsonDizi(metin: String?): JSONArray {
+            return try {
+                JSONArray(metin ?: "[]")
+            } catch (e: Exception) {
+                JSONArray()
+            }
+        }
+
+        /** Saat kutusuna dokunulunca cihazın alarm ekranı açılır; bulunamazsa uygulama açılır. */
+        private fun alarmNiyeti(context: Context): PendingIntent {
+            val pm = context.packageManager
+            var niyet = Intent(AlarmClock.ACTION_SHOW_ALARMS)
+            if (niyet.resolveActivity(pm) == null) {
+                niyet = pm.getLaunchIntentForPackage(context.packageName) ?: Intent()
+            }
+            niyet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return PendingIntent.getActivity(context, 1, niyet,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+
+        /** ⚙ butonu: uygulamayı ayarlar sayfasıyla açar (Flutter, ezanvakti://ayarlar linkini okur). */
+        private fun ayarNiyeti(context: Context): PendingIntent {
+            val niyet = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent()
+            niyet.action = Intent.ACTION_VIEW
+            niyet.data = Uri.parse("ezanvakti://ayarlar")
+            niyet.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return PendingIntent.getActivity(context, 2, niyet,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
         private fun planla(context: Context, zaman: Long) {

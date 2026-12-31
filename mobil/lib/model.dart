@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ceviri.dart';
 
-const surum = '1.3.0';
+const surum = '1.3.1';
 const uygulamaAdi = 'Arif ESER Ezan Vakti';
 const kisaAd = 'Ezan Vakti'; // uygulama içinde görünen ad
 const githubRepo = 'solo3220-png/arif-eser-ezan-vakti';
@@ -287,6 +287,7 @@ class Durum extends ChangeNotifier {
         'cuma': true, 'cuma_dk': 45,
         'dini': true,
         'ses_turu': 'varsayilan',
+        'hava_mod': 'saatlik',
         'zikir': <String, dynamic>{}, 'zikir_secili': 0, 'zikir_hedef': 33,
         'kuran_son': {'sure': 1, 'ayet': 1}, 'kuran_yazi': 28, 'kuran_meal': true, 'kuran_okunus': true,
         'guncelleme_bildirim': true,

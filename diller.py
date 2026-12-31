@@ -310,6 +310,24 @@ Sağanak ¦ Showers ¦ Schauer ¦ Ливень ¦ زخات
 Kar sağanağı ¦ Snow showers ¦ Schneeschauer ¦ Снегопад ¦ زخات ثلجية
 Gök gürültülü ¦ Thunderstorm ¦ Gewitter ¦ Гроза ¦ عاصفة رعدية
 Dolulu fırtına ¦ Hailstorm ¦ Hagelsturm ¦ Град ¦ عاصفة برد
+Rüzgar ¦ Wind ¦ Wind ¦ Ветер ¦ الرياح
+Nem ¦ Humidity ¦ Feuchte ¦ Влажность ¦ الرطوبة
+Pazartesi ¦ Monday ¦ Montag ¦ Понедельник ¦ الاثنين
+Salı ¦ Tuesday ¦ Dienstag ¦ Вторник ¦ الثلاثاء
+Çarşamba ¦ Wednesday ¦ Mittwoch ¦ Среда ¦ الأربعاء
+Perşembe ¦ Thursday ¦ Donnerstag ¦ Четверг ¦ الخميس
+Cumartesi ¦ Saturday ¦ Samstag ¦ Суббота ¦ السبت
+Pazar ¦ Sunday ¦ Sonntag ¦ Воскресенье ¦ الأحد
+Pzt ¦ Mon ¦ Mo ¦ Пн ¦ إث
+Sal ¦ Tue ¦ Di ¦ Вт ¦ ثل
+Çar ¦ Wed ¦ Mi ¦ Ср ¦ أر
+Per ¦ Thu ¦ Do ¦ Чт ¦ خم
+Cum ¦ Fri ¦ Fr ¦ Пт ¦ جم
+Cmt ¦ Sat ¦ Sa ¦ Сб ¦ سب
+Paz ¦ Sun ¦ So ¦ Вс ¦ أح
+Ana ekran hava tahmini ¦ Home screen forecast ¦ Wettervorhersage Startbildschirm ¦ Прогноз на главном экране ¦ توقعات الطقس على الشاشة الرئيسية
+Saatlik ¦ Hourly ¦ Stündlich ¦ Почасовой ¦ كل ساعة
+Günlük (5 gün) ¦ Daily (5 days) ¦ Täglich (5 Tage) ¦ Ежедневный (5 дней) ¦ يومي (5 أيام)
 """
 
 _KODLAR = ["en", "de", "ru", "ar"]
