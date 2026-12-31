@@ -1,3 +1,8 @@
+## Arif ESER Ezan Vakti v1.3.2 🕌
+
+**Düzeltme (Masaüstü)**
+- 🖥️ **Widget yalnızca masaüstündeyken görünür:** YouTube, oyun ya da başka bir uygulama ön plandayken masaüstü widget'ı ve zikirmatik widget'ı gizlenir; masaüstüne dönünce geri gelir. Manuel açma/kapama ayarı korunur.
+
 ## Arif ESER Ezan Vakti v1.3.1 🕌
 
 **Yenilikler (Android ana ekran widget'ı)**

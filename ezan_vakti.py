@@ -61,7 +61,7 @@ except ImportError:
 # ──────────────────────────────────────────────────────────────
 APP_ADI = "Arif ESER Ezan Vakti"
 KISA_AD = "Ezan Vakti"  # uygulama içinde görünen ad (tam ad sadece widget ve Hakkımızda'da)
-SURUM = "1.3.1"
+SURUM = "1.3.2"
 EPOSTA = ""   # ← İletişim e-posta adresini tırnakların arasına yaz (Hakkımızda'da görünür)
 GITHUB_REPO = "solo3220-png/arif-eser-ezan-vakti"   # güncellemeler bu deponun "Releases" bölümünden gelir
 
@@ -1404,6 +1404,31 @@ def _widget_zemini_ciz(w, p, yaricap):
     p.drawPath(yol)
 
 
+def masaustu_on_planda():
+    """Masaüstü (ya da bu uygulamanın kendi pencereleri) ön plandaysa True.
+    Başka bir uygulama (YouTube, oyun, tarayıcı…) ön plandaysa False.
+    Windows dışında her zaman True: widget olduğu gibi görünür."""
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        hwnd = u.GetForegroundWindow()
+        if not hwnd:
+            return True
+        pid = wintypes.DWORD()
+        u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value == os.getpid():
+            return True
+        sinif = ctypes.create_unicode_buffer(64)
+        u.GetClassNameW(hwnd, sinif, 64)
+        # Progman/WorkerW: masaüstü; Shell_TrayWnd: görev çubuğu
+        return sinif.value in ("Progman", "WorkerW", "Shell_TrayWnd")
+    except Exception:
+        return True
+
+
 class MasaustuWidget(QWidget):
     """Masaüstü widget'ı: hava durumu üstte, sonra normal saat, altında vakte kalan süre."""
 
@@ -1553,7 +1578,7 @@ class MasaustuWidget(QWidget):
             a.triggered.connect(lambda _=False, y=yuzde: self._ayar_degistir("widget_saydamlik", y))
         z = m.addAction(t("Zikirmatik widget'ı"))
         z.setCheckable(True)
-        z.setChecked(self.ana.zikir.isVisible())
+        z.setChecked(bool(self.ana.ayar.get("zikir_widget_acik", False)))
         z.triggered.connect(lambda _=False: self.ana.zikir_degistir())
         if self.ana.ses.caliyor():
             m.addAction(t("Ezanı durdur"), self.ana.sesi_durdur)
@@ -2805,6 +2830,9 @@ class AnaPencere(QMainWindow):
         self.zamanlayici = QTimer(self, interval=1000)
         self.zamanlayici.timeout.connect(self.tik)
         self.zamanlayici.start()
+        self.gorunurluk_zamanlayici = QTimer(self, interval=1000)
+        self.gorunurluk_zamanlayici.timeout.connect(self.gorunurluk_kontrol)
+        self.gorunurluk_zamanlayici.start()
         self.yenileme = QTimer(self, interval=30 * 60 * 1000)
         self.yenileme.timeout.connect(self.veri_kontrol)
         self.yenileme.start()
@@ -3096,17 +3124,25 @@ class AnaPencere(QMainWindow):
         self._hava_yukleniyor = False
         self._hava_zaman = time.time() - 1200  # 10 dk sonra yeniden dene
 
+    def gorunurluk_kontrol(self):
+        """Widget'lar yalnızca ayar açıksa ve masaüstü ön plandaysa görünür."""
+        masa = masaustu_on_planda()
+        for pencere, anahtar in ((self.widget, "widget_acik"), (self.zikir, "zikir_widget_acik")):
+            olmali = bool(self.ayar.get(anahtar, anahtar == "widget_acik")) and masa
+            if pencere.isVisible() != olmali:
+                pencere.setVisible(olmali)
+
     def zikir_degistir(self):
-        acik = not self.zikir.isVisible()
-        self.zikir.setVisible(acik)
+        acik = not self.ayar.get("zikir_widget_acik", False)
         self.ayar["zikir_widget_acik"] = acik
         ayar_kaydet(self.ayar)
+        self.gorunurluk_kontrol()
 
     def widget_degistir(self):
-        acik = not self.widget.isVisible()
-        self.widget.setVisible(acik)
+        acik = not self.ayar.get("widget_acik", True)
         self.ayar["widget_acik"] = acik
         ayar_kaydet(self.ayar)
+        self.gorunurluk_kontrol()
         if acik:
             self.tik()
 
@@ -3135,7 +3171,7 @@ class AnaPencere(QMainWindow):
                     self.yeniden_baslat()
                     return
             self.widget.ayarlari_uygula()
-            self.widget.setVisible(self.ayar.get("widget_acik", True))
+            self.gorunurluk_kontrol()
             if self.ayar.get("ilce_id") != eski[0]:
                 self.vakitler = onbellekten_vakitler(self.ayar["ilce_id"])
                 self.bildirilenler.clear()
